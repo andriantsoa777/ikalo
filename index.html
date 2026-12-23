@@ -6,161 +6,110 @@
 <title>IKALO — Crochet fait main, tissu sauvé</title>
 <meta name="description" content="IKALO : sacs et pièces en crochet faites main à partir de tissus récupérés. Chaque pièce est unique.">
 <meta property="og:title" content="IKALO — Crochet fait main">
-<meta property="og:description" content="Des sacs et des pièces uniques, tissés à la main à partir de tissus sauvés.">
+<meta property="og:description" content="Des pièces uniques, tissées à la main à partir de tissus sauvés.">
 <meta property="og:image" content="assets/img/sacs-ruban.webp">
-<meta name="theme-color" content="#f3ece3">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%231b1714%22/%3E%3Ctext x=%2232%22 y=%2244%22 font-family=%22Georgia%22 font-size=%2236%22 fill=%22%23f3ece3%22 text-anchor=%22middle%22%3EI%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23111%22/%3E%3Ctext x=%2232%22 y=%2244%22 font-family=%22Georgia%22 font-size=%2236%22 fill=%22%23f3ece3%22 text-anchor=%22middle%22%3EI%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/vendor/lenis.css">
 <link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="wow.css">
 </head>
 <body class="is-loading">
 
 <div class="preloader" id="preloader" aria-hidden="true">
-  <svg class="pl-svg" viewBox="0 0 760 200">
-    <path class="pl-thread" d="M-20 150 C 120 40, 200 190, 330 110 S 560 30, 780 140"/>
-    <text class="pl-word" x="380" y="138" text-anchor="middle">IKALO</text>
-  </svg>
-  <div class="pl-meta"><span>Tissé à la main</span><span><b id="plCount">0</b>%</span></div>
-  <div class="pl-curtain"></div>
+  <div class="pl-word"><span>I</span><span>K</span><span>A</span><span>L</span><span>O</span></div>
+  <div class="pl-line"><i id="plBar"></i></div>
 </div>
-
-<div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-label" id="cursorLabel"></span></div>
-<div class="grain" aria-hidden="true"></div>
+<div class="cursor" id="cursor" aria-hidden="true"><span id="cursorLabel"></span></div>
 
 <header class="nav" id="nav">
   <a class="logo" href="#top" aria-label="IKALO, accueil">IKALO</a>
-  <nav class="nav-links" aria-label="Navigation principale">
-    <a href="#fil">L'histoire</a>
-    <a href="#atelier">L'atelier</a>
-    <a href="#collections">Collections</a>
-    <a href="#boutique">Boutique</a>
-  </nav>
-  <button class="cart-btn" id="cartOpen" aria-label="Ouvrir le panier">
-    Panier <span class="cart-count" id="cartCount">0</span>
-  </button>
+  <button class="cart-btn" id="cartOpen" aria-label="Ouvrir le panier">Panier <span class="cart-count" id="cartCount">0</span></button>
 </header>
 
-<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
-
 <main id="top">
+  <div class="film" id="film">
 
-  <!-- 00 · OUVERTURE -->
-  <section class="hero" id="hero">
-    <video class="hero-video" src="assets/video/hero.mp4" poster="assets/video/hero.jpg" autoplay muted loop playsinline></video>
-    <div class="hero-veil"></div>
-    <div class="hero-stage" id="heroStage">
-      <p class="eyebrow layer" data-depth="30">Fait main · pièces uniques</p>
-      <h1 class="hero-title layer" data-depth="80">
-        <span>I</span><span>K</span><span>A</span><span>L</span><span>O</span>
-      </h1>
-      <p class="hero-sub layer" data-depth="45">Chaque sac commence par un tissu que quelqu'un allait jeter.<br>Il finit entre vos mains.</p>
-      <div class="hero-cta layer" data-depth="20">
-        <a class="btn btn-dark magnetic" href="#boutique">Découvrir la boutique</a>
-        <a class="btn btn-ghost magnetic" href="#fil">Lire l'histoire</a>
+    <section class="scene scene-hero" data-scene>
+      <div class="scene-inner">
+        <video class="media" src="assets/video/hero.mp4" poster="assets/video/hero.jpg" autoplay muted loop playsinline preload="auto"></video>
+        <div class="shade"></div>
+        <div class="caption center">
+          <h1 class="hero-word" aria-label="IKALO"><span>I</span><span>K</span><span>A</span><span>L</span><span>O</span></h1>
+          <p class="line reveal">Crochet fait main. Tissu sauvé.</p>
+        </div>
+        <a class="scroll-cue" href="#s1" aria-label="Faire défiler"><span></span></a>
       </div>
-    </div>
-    <a class="scroll-hint" href="#fil" aria-label="Faire défiler"><span></span>Faites défiler</a>
-  </section>
+    </section>
 
-  <div class="marquee" aria-hidden="true"><div class="marquee-track" data-marquee>
-    <span>Fait main</span><i>✦</i><span>Tissu sauvé</span><i>✦</i><span>Pièce unique</span><i>✦</i><span>Zéro tissu neuf</span><i>✦</i><span>Fait main</span><i>✦</i><span>Tissu sauvé</span><i>✦</i><span>Pièce unique</span><i>✦</i><span>Zéro tissu neuf</span><i>✦</i>
-  </div></div>
-
-  <!-- 01 · LE FIL : tunnel 3D -->
-  <section class="tunnel" id="fil" data-chapter>
-    <div class="tunnel-sticky">
-      <canvas class="thread-canvas" id="threadCanvas" aria-hidden="true"></canvas>
-      <div class="chapter-tag"><b>01</b> Le fil</div>
-      <div class="fil-lines">
-        <h2 class="fil-line">Tout part d'un tee-shirt <em>oublié.</em></h2>
-        <h2 class="fil-line">Découpé en lanières,<br>noué, <em>tressé.</em></h2>
-        <h2 class="fil-line">Il n'y aura <em>aucun sac pareil.</em></h2>
-      </div>
-    </div>
-  </section>
-
-  <!-- 02 · L'ATELIER -->
-  <section class="atelier" id="atelier" data-chapter>
-    <div class="atelier-sticky">
-      <div class="chapter-tag"><b>02</b> L'atelier</div>
-      <div class="atelier-copy">
-        <h2 class="big">Une chambre,<br>un mannequin,<br>des kilomètres de fil.</h2>
-        <p>Pas d'usine. Chaque pièce naît sur le mannequin de l'atelier : on tend le fil, on le croise, on recommence jusqu'à ce que la forme tienne toute seule.</p>
-        <ul class="steps">
-          <li class="step" data-step="0"><b>Sauver</b> le tissu, le laver, le découper en fil.</li>
-          <li class="step" data-step="1"><b>Dessiner</b> la forme directement sur le corps.</li>
-          <li class="step" data-step="2"><b>Crocheter</b> maille après maille, à la main.</li>
-        </ul>
-      </div>
-      <div class="atelier-screens" id="atelierScreens">
-        <div class="screen s1"><video src="assets/video/mannequin.mp4" poster="assets/video/mannequin.jpg" muted loop playsinline data-lazy></video></div>
-        <div class="screen s2"><video src="assets/video/atelier.mp4" poster="assets/video/atelier.jpg" muted loop playsinline data-lazy></video></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 03 · ROUGE : carrousel cylindrique -->
-  <section class="rouge" id="collections" data-chapter>
-    <div class="rouge-sticky" id="rougeSticky">
-      <video class="rouge-bg" src="assets/video/rouge-film.mp4" poster="assets/video/rouge-film.jpg" muted loop playsinline data-lazy></video>
-      <div class="rouge-veil"></div>
-      <div class="chapter-tag light"><b>03</b> Collection Filet Rouge</div>
-      <div class="rouge-title">
-        <h2 class="big light">Le filet<br><em>se porte.</em></h2>
-        <p class="light">Un seul fil rouge, des centaines de nœuds. Une pièce qui dessine le corps au lieu de le cacher.</p>
-      </div>
-      <div class="ring-stage">
-        <div class="ring" id="ring">
-          <figure><img src="assets/img/rouge-visage.webp" alt="Filet rouge porté devant le visage"></figure>
-          <figure><img src="assets/img/rouge-capuche.webp" alt="Cagoule en filet rouge"></figure>
-          <figure><img src="assets/img/rouge-profil.webp" alt="Ensemble filet rouge de profil"></figure>
-          <figure><img src="assets/img/rouge-bras.webp" alt="Top en filet rouge"></figure>
-          <figure><img src="assets/img/rouge-pose.webp" alt="Ensemble filet rouge, pose au sol"></figure>
-          <figure><img src="assets/img/rouge-jambe.webp" alt="Pose avec collant rouge"></figure>
-          <figure><img src="assets/img/rouge-allonge.webp" alt="Allongée en ensemble rouge"></figure>
-          <figure><img src="assets/img/rouge-visage.webp" alt=""></figure>
+    <section class="scene" id="s1" data-scene>
+      <div class="scene-inner">
+        <video class="media media-blur" src="assets/video/mannequin.mp4" muted loop playsinline aria-hidden="true" data-play></video>
+        <video class="media media-portrait" src="assets/video/mannequin.mp4" poster="assets/video/mannequin.jpg" muted loop playsinline data-play></video>
+        <div class="shade"></div>
+        <div class="caption">
+          <span class="num">01</span>
+          <h2 class="title split">Tout part d'un <em>tissu oublié.</em></h2>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 04 · LA MER : galerie horizontale en profondeur -->
-  <section class="mer" id="mer" data-chapter>
-    <div class="mer-sticky">
-      <div class="chapter-tag"><b>04</b> Collection Méditerranée</div>
-      <div class="mer-track" id="merTrack">
-        <div class="mer-intro">
-          <h2 class="big">Le soir tombe<br>sur la <em>calanque.</em></h2>
-          <p>Cuivre, coquillage, sable mouillé. Des pièces légères, pensées pour l'eau salée et les fins de journée.</p>
-        </div>
-        <figure class="m-card tall"><img src="assets/img/mer-bras.webp" alt="Top cuivre au bord de l'eau"></figure>
-        <figure class="m-card video"><video src="assets/video/mer-film.mp4" poster="assets/video/mer-film.jpg" muted loop playsinline data-lazy></video></figure>
-        <figure class="m-card"><img src="assets/img/mer-escalier.webp" alt="Ensemble cuivre sur des marches en pierre"></figure>
-        <figure class="m-card tall"><img src="assets/img/mer-detail.webp" alt="Détail du top et de la jupe en crochet"></figure>
-        <figure class="m-card"><img src="assets/img/plage-jupe.webp" alt="Jupe en crochet sur le sable"></figure>
-        <figure class="m-card tall"><img src="assets/img/mer-nuit.webp" alt="Silhouette à la tombée de la nuit"></figure>
-        <figure class="m-card"><img src="assets/img/plage-duo.webp" alt="Deux amies sur la plage"></figure>
-        <div class="mer-outro">
-          <p class="quote">« On ne fabrique pas du neuf. On donne une deuxième vie. »</p>
-          <a class="btn btn-dark" href="#boutique">Voir les pièces</a>
+    <section class="scene" data-scene>
+      <div class="scene-inner">
+        <video class="media media-blur" src="assets/video/atelier.mp4" muted loop playsinline aria-hidden="true" data-play></video>
+        <video class="media media-portrait" src="assets/video/atelier.mp4" poster="assets/video/atelier.jpg" muted loop playsinline data-play></video>
+        <div class="shade"></div>
+        <div class="caption">
+          <span class="num">02</span>
+          <h2 class="title split">Tressé à la main, <em>maille après maille.</em></h2>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <div class="marquee dark" aria-hidden="true"><div class="marquee-track" data-marquee data-dir="-1">
-    <span>La boutique</span><i>✦</i><span>Une seule fois</span><i>✦</i><span>Pour vous</span><i>✦</i><span>La boutique</span><i>✦</i><span>Une seule fois</span><i>✦</i><span>Pour vous</span><i>✦</i>
-  </div></div>
+    <section class="scene" data-scene>
+      <div class="scene-inner">
+        <video class="media" src="assets/video/rouge-film.mp4" poster="assets/video/rouge-film.jpg" muted loop playsinline data-play data-crop></video>
+        <div class="shade"></div>
+        <div class="caption">
+          <span class="num">03</span>
+          <h2 class="title split">Filet <em>Rouge.</em></h2>
+          <a class="link reveal" href="#boutique" data-goto="rouge">Voir la collection</a>
+        </div>
+      </div>
+    </section>
 
-  <!-- 05 · BOUTIQUE -->
+    <section class="scene" data-scene>
+      <div class="scene-inner">
+        <video class="media" src="assets/video/mer-film.mp4" poster="assets/video/mer-film.jpg" muted loop playsinline data-play></video>
+        <div class="shade"></div>
+        <div class="caption">
+          <span class="num">04</span>
+          <h2 class="title split"><em>Méditerranée.</em></h2>
+          <a class="link reveal" href="#boutique" data-goto="mer">Voir la collection</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" data-scene>
+      <div class="scene-inner">
+        <img class="media" src="assets/img/sacs-pile.webp" alt="Sacs IKALO en crochet, tous différents">
+        <div class="shade"></div>
+        <div class="caption">
+          <span class="num">05</span>
+          <h2 class="title split">Il n'y en aura <em>pas deux.</em></h2>
+          <a class="link reveal" href="#boutique" data-goto="sacs">Voir les sacs</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
   <section class="shop" id="boutique">
     <div class="shop-head">
-      <div class="chapter-tag"><b>05</b> Boutique</div>
-      <h2 class="big">Choisissez la vôtre.<br><em>Il n'y en aura pas deux.</em></h2>
+      <h2 class="shop-title split">La boutique</h2>
+      <p class="shop-sub">Pièces uniques · Tissu sauvé · Envoi suivi</p>
       <div class="filters" role="tablist" aria-label="Filtrer les pièces">
         <button class="chip active" data-filter="all" role="tab" aria-selected="true">Tout</button>
         <button class="chip" data-filter="sacs" role="tab" aria-selected="false">Sacs</button>
@@ -169,25 +118,12 @@
       </div>
     </div>
     <div class="grid" id="grid"></div>
-
-    <div class="promises">
-      <div><b>Pièce unique</b><span>Faite à la main, une seule fois.</span></div>
-      <div><b>Tissu sauvé</b><span>Zéro tissu neuf acheté.</span></div>
-      <div><b>Envoi suivi</b><span>Expédiée sous 3 à 5 jours ouvrés.</span></div>
-      <div><b>Sur mesure</b><span>Une couleur en tête ? Écrivez-nous.</span></div>
-    </div>
-  </section>
-
-  <section class="contact" id="contact">
-    <h2 class="big light">Une pièce sur mesure ?</h2>
-    <p class="light">Envoyez vos tissus, on les transforme. Ou dites-nous simplement la couleur dont vous rêvez.</p>
-    <a class="btn btn-light" id="contactLink" href="#">Nous écrire</a>
   </section>
 </main>
 
 <footer class="footer">
   <div class="logo">IKALO</div>
-  <p>Crochet fait main à partir de tissus récupérés.</p>
+  <a class="footer-contact" id="contactLink" href="#">Une pièce sur mesure ? Écrivez-nous</a>
   <p class="small">© <span id="year"></span> IKALO · <a href="#" data-legal="cgv">Conditions de vente</a> · <a href="#" data-legal="livraison">Livraison &amp; retours</a> · <a href="#" data-legal="mentions">Mentions légales</a></p>
 </footer>
 
@@ -282,7 +218,6 @@
 <script src="assets/vendor/lenis.min.js"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
-<script src="wow.js"></script>
-<script type="module" src="thread.js"></script>
+<script src="film.js"></script>
 </body>
 </html>
