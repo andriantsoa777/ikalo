@@ -54,7 +54,8 @@
   let cx = innerWidth / 2, cy = innerHeight / 2, px = cx, py = cy;
   if (fine) {
     document.body.classList.add("has-cursor");
-    addEventListener("pointermove", e => { cx = e.clientX; cy = e.clientY; }, { passive: true });
+    cur.style.opacity = 0;
+    addEventListener("pointermove", e => { cx = e.clientX; cy = e.clientY; cur.style.opacity = 1; }, { passive: true });
     document.addEventListener("pointerover", e => {
       const card = e.target.closest(".card,.ring figure,.m-card,.t-card");
       const link = e.target.closest("a,button,label,select,input,textarea");

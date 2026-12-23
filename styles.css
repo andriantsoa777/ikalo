@@ -62,7 +62,7 @@ em{font-style:italic;font-family:var(--serif);font-weight:300}
 @keyframes drip{0%{transform:scaleY(0)}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 
 /* ---------- 01 tunnel ---------- */
-.tunnel{height:520vh;position:relative}
+.tunnel{height:400vh;position:relative}
 .tunnel-sticky{position:sticky;top:0;height:100svh;overflow:hidden;background:var(--cream)}
 .tunnel-stage{position:absolute;inset:0;perspective:900px;perspective-origin:50% 50%}
 .tunnel-world{position:absolute;left:50%;top:50%;transform-style:preserve-3d;will-change:transform}
@@ -232,3 +232,9 @@ label.check input{width:18px;height:18px}
   *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .hero-title span,.card{opacity:1;transform:none}
 }
+
+/* ---------- 01 le fil : une phrase à la fois ---------- */
+.fil-lines{position:absolute;inset:0;z-index:1;pointer-events:none}
+.fil-line{position:absolute;left:50%;top:40%;width:min(90vw,980px);text-align:center;opacity:0;will-change:opacity,transform,filter;
+  font-family:var(--serif);font-weight:300;font-size:clamp(2.2rem,6.4vw,5.6rem);line-height:1.04;letter-spacing:-.025em;
+  text-shadow:0 0 40px var(--cream),0 0 18px var(--cream)}

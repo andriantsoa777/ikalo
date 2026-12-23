@@ -16,7 +16,7 @@ renderer.toneMappingExposure = .95;
 
 const scene = new THREE.Scene();
 const CREAM = 0xf3ece3;
-scene.fog = new THREE.Fog(CREAM, 3, 15);
+scene.fog = new THREE.Fog(CREAM, 2.6, 11);
 const camera = new THREE.PerspectiveCamera(58, 1, 0.05, 60);
 
 /* ---- texture de torsion du fil (bump) ---- */
@@ -72,17 +72,6 @@ const cream = yarn(braid(Math.PI, .075), 0xefe2cf, 0xffffff, .05);
 const lilac = yarn(braid(Math.PI / 2, .11), 0xb8a6d9, 0xffffff, .025);
 scene.add(red, cream, lilac);
 
-/* ---- fibres qui flottent ---- */
-const FIB = 900, fpos = new Float32Array(FIB * 3);
-for (let i = 0; i < FIB; i++) {
-  fpos[i * 3] = (Math.random() - .5) * 9;
-  fpos[i * 3 + 1] = (Math.random() - .5) * 6;
-  fpos[i * 3 + 2] = 4 - Math.random() * LEN;
-}
-const fgeo = new THREE.BufferGeometry(); fgeo.setAttribute("position", new THREE.BufferAttribute(fpos, 3));
-const fibers = new THREE.Points(fgeo, new THREE.PointsMaterial({ color: 0x9e1b1f, size: .025, transparent: true, opacity: .55, depthWrite: false }));
-scene.add(fibers);
-
 /* ---- lumières ---- */
 scene.add(new THREE.HemisphereLight(0xfff6ea, 0xc9b8a6, 1.4));
 const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(3, 5, 4); scene.add(key);
@@ -116,10 +105,9 @@ function frame(t) {
   path.getPointAt(u, tmp);
   path.getPointAt(Math.min(1, u + .05), look);
   camera.position.set(tmp.x + 1.25 + sx * .9, tmp.y + .55 - sy * .7, tmp.z + 2.6);
-  camera.lookAt(look.x, look.y, look.z);
+  camera.lookAt(look.x, look.y + 1.05, look.z);
   camera.rotateZ(Math.sin(t * .0003) * .05 + sx * .08);
   lamp.position.copy(camera.position);
-  fibers.rotation.z = t * .00004;
   renderer.render(scene, camera);
 }
 requestAnimationFrame(frame);

@@ -30,9 +30,7 @@
   addEventListener("pointermove", e => { mx = e.clientX / vw - .5; my = e.clientY / vh - .5; }, { passive: true });
 
   /* ---------- 01 tunnel ---------- */
-  const tunnel = $("#fil"), world = $("#tunnelWorld"), tItems = $$(".t-card,.t-text", world);
-  const tDepth = tItems.map(el => parseFloat(el.style.getPropertyValue("--z")));
-  const tLen = -Math.min(...tDepth) + 500;
+  const tunnel = $("#fil"), filLines = $$(".fil-line", tunnel);
 
   /* ---------- 02 atelier ---------- */
   const atelier = $("#atelier"), s1 = $(".screen.s1"), s2 = $(".screen.s2"), steps = $$(".step");
@@ -69,18 +67,17 @@
       heroStage.style.opacity = 1 - hp * 1.1;
     }
 
-    // tunnel
-    const tp = prog(tunnel);
-    const camZ = tp * tLen;
-    world.style.transform = `translateZ(${camZ}px) rotateZ(${tp * -4}deg)`;
-    tItems.forEach((el, i) => {
-      const d = tDepth[i] + camZ;               // >0 : derrière la caméra
-      const isText = el.classList.contains("t-text");
-      const o = isText
-        ? (d > 0 ? clamp(1 - d / 280) : clamp(1 + (d + 520) / 360))
-        : (d > 0 ? clamp(1 - d / 450) : clamp(1 + (d + 1500) / 900));
+    // le fil : une phrase à la fois
+    const tp = prog(tunnel), nL = filLines.length;
+    filLines.forEach((el, i) => {
+      const k = tp * nL - i;
+      const fin = i === 0 ? 1 : clamp(k / .22);
+      const fout = i === nL - 1 ? 1 : clamp((1 - k) / .22);
+      const o = (k > -0.01 && k < 1.01) ? Math.min(fin, fout) : 0;
+      const dir = fin < 1 ? 1 - fin : -(1 - fout);
       el.style.opacity = o.toFixed(3);
-      el.style.visibility = o < .01 ? "hidden" : "visible";
+      el.style.transform = `translate(-50%,-50%) translateY(${dir * 40}px)`;
+      el.style.filter = o > .99 ? "none" : `blur(${(1 - o) * 10}px)`;
     });
 
     // atelier
