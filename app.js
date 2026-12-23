@@ -3,9 +3,115 @@
   const C = window.IKALO;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const eur = n => n.toLocaleString("fr-FR", { style: "currency", currency: "EUR", minimumFractionDigits: n % 1 ? 2 : 0 });
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let vw = innerWidth, vh = innerHeight;
 
   $("#year").textContent = new Date().getFullYear();
+
+  /* progression d'une section collante : 0 au début, 1 à la fin */
+  const prog = el => {
+    const r = el.getBoundingClientRect();
+    const span = r.height - vh;
+    return span <= 0 ? 0 : clamp(-r.top / span);
+  };
+
+  /* ---------- vidéos : lecture seulement à l'écran ---------- */
+  const vio = new IntersectionObserver(es => es.forEach(e => {
+    const v = e.target;
+    if (e.isIntersecting) { v.play().catch(() => {}); } else { v.pause(); }
+  }), { rootMargin: "200px" });
+  $$("video[data-lazy]").forEach(v => { v.preload = "none"; vio.observe(v); });
+
+  /* ---------- héro : profondeur à la souris ---------- */
+  const heroStage = $("#heroStage"), layers = $$(".layer", heroStage);
+  let mx = 0, my = 0, tx = 0, ty = 0;
+  addEventListener("pointermove", e => { mx = e.clientX / vw - .5; my = e.clientY / vh - .5; }, { passive: true });
+
+  /* ---------- 01 tunnel ---------- */
+  const tunnel = $("#fil"), filLines = $$(".fil-line", tunnel);
+
+  /* ---------- 02 atelier ---------- */
+  const atelier = $("#atelier"), s1 = $(".screen.s1"), s2 = $(".screen.s2"), steps = $$(".step");
+
+  /* ---------- 03 anneau ---------- */
+  const rouge = $("#collections"), ring = $("#ring"), ringFigs = $$("figure", ring);
+  let radius = 0;
+  const layoutRing = () => {
+    const w = ring.offsetWidth, n = ringFigs.length;
+    radius = Math.round((w / 2) / Math.tan(Math.PI / n) * 1.12);
+    ringFigs.forEach((f, i) => f.style.transform = `rotateY(${i * 360 / n}deg) translateZ(${radius}px)`);
+  };
+
+  /* ---------- 04 mer ---------- */
+  const mer = $("#mer"), track = $("#merTrack"), mCards = $$(".m-card", track);
+  let trackW = 0;
+  const layoutMer = () => {
+    trackW = track.scrollWidth;
+    mer.style.height = (trackW - vw + vh) + "px";
+  };
+
+  const bar = $("#progressBar"), nav = $("#nav");
+
+  function frame() {
+    // héro
+    tx += (mx - tx) * .06; ty += (my - ty) * .06;
+    const hp = clamp(scrollY / vh);
+    if (!reduce) {
+      heroStage.style.transform = `translateY(${hp * 120}px) rotateX(${ty * -8}deg) rotateY(${tx * 10}deg)`;
+      layers.forEach(l => {
+        const d = +l.dataset.depth;
+        l.style.transform = `translate3d(${tx * d * -.4}px,${ty * d * -.4}px,${d}px)`;
+      });
+      heroStage.style.opacity = 1 - hp * 1.1;
+    }
+
+    // le fil : une phrase à la fois
+    const tp = prog(tunnel), nL = filLines.length;
+    filLines.forEach((el, i) => {
+      const k = tp * nL - i;
+      const fin = i === 0 ? 1 : clamp(k / .22);
+      const fout = i === nL - 1 ? 1 : clamp((1 - k) / .22);
+      const o = (k > -0.01 && k < 1.01) ? Math.min(fin, fout) : 0;
+      const dir = fin < 1 ? 1 - fin : -(1 - fout);
+      el.style.opacity = o.toFixed(3);
+      el.style.transform = `translate(-50%,-50%) translateY(${dir * 40}px)`;
+      el.style.filter = o > .99 ? "none" : `blur(${(1 - o) * 10}px)`;
+    });
+
+    // atelier
+    const ap = prog(atelier);
+    s1.style.transform = `translateY(${(1 - ap) * 60}px) rotateY(${18 - ap * 34}deg) rotateX(${4 - ap * 6}deg) translateZ(${ap * 40}px)`;
+    s2.style.transform = `translateY(${(.5 - ap) * 160}px) rotateY(${-26 + ap * 30}deg) translateZ(${80 - ap * 40}px)`;
+    steps.forEach((s, i) => s.classList.toggle("on", ap >= i / 3 - .02));
+
+    // anneau
+    const rp = prog(rouge);
+    ring.style.transform = `translateZ(${-radius}px) rotateX(-6deg) rotateY(${-rp * 315 - 10}deg)`;
+
+    // mer
+    const mp = prog(mer);
+    track.style.transform = `translate3d(${-mp * (trackW - vw)}px,0,0)`;
+    mCards.forEach(c => {
+      const r = c.getBoundingClientRect();
+      const off = clamp(((r.left + r.width / 2) - vw / 2) / vw, -1, 1);
+      c.style.transform = `rotateY(${off * -28}deg) translateZ(${-Math.abs(off) * 160}px)`;
+    });
+
+    // barre + nav
+    const total = document.documentElement.scrollHeight - vh;
+    bar.style.width = (scrollY / total * 100) + "%";
+    nav.classList.toggle("solid", scrollY > vh * .6);
+
+    requestAnimationFrame(frame);
+  }
+
+  const relayout = () => { vw = innerWidth; vh = innerHeight; layoutRing(); layoutMer(); };
+  addEventListener("resize", relayout);
+  addEventListener("load", relayout);
+  relayout();
+  requestAnimationFrame(frame);
 
   /* ============================================================
      BOUTIQUE
