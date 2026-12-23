@@ -238,3 +238,10 @@ label.check input{width:18px;height:18px}
 .fil-line{position:absolute;left:50%;top:40%;width:min(90vw,980px);text-align:center;opacity:0;will-change:opacity,transform,filter;
   font-family:var(--serif);font-weight:300;font-size:clamp(2.2rem,6.4vw,5.6rem);line-height:1.04;letter-spacing:-.025em;
   text-shadow:0 0 40px var(--cream),0 0 18px var(--cream)}
+
+/* ---------- Filet Rouge sur téléphone : texte au-dessus, anneau en dessous ---------- */
+@media (max-width:860px){
+  .rouge-title{top:13vh}
+  .rouge-title p{font-size:.92rem;max-width:300px}
+  .ring-stage{top:26vh}
+}
