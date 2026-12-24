@@ -12,10 +12,12 @@ Tout se règle dans `config.js`.
 
 ## Storytelling au défilement (accueil, chapitres 01–02)
 
-- L’introduction épingle le film pendant quatre étapes du récit. Descendre avance
-  les images ; remonter les fait revenir. Aucune lecture automatique ni boucle.
+- L’introduction montre les sacs dès l’arrivée (vers 5,5 s du film), remonte à
+  l’origine du tissu sur le premier tiers du défilement, puis rejoue la transformation
+  jusqu’à la pièce finale. Le visiteur pilote ce flashback, sans lecture automatique.
 - `video-scrub.js` ne garde qu’une recherche vidéo en cours et la dernière cible.
-  Les textes de `opening.js` suivent l’image décodée (`seeked`), pas une horloge séparée.
+  Les textes de `opening.js` suivent la position narrative de l’image décodée (`seeked`),
+  y compris lorsqu’un même instant du film est utilisé avant et après le flashback.
 - `assets/video/hero-scroll.mp4` reprend exclusivement les images du film d’origine :
   1280 × 720, 24 i/s, image clé toutes les 4 images, sans audio et MP4 fast-start.
   L’original `hero.mp4` est conservé.
@@ -32,14 +34,21 @@ Tout se règle dans `config.js`.
 Tests sans dépendances : `node --test tests/*.test.cjs`.
 Aperçu : `python3 -m http.server 8765` puis `http://localhost:8765`.
 
-## Mise en scène immersive
+## Présentations isolées
 
-Le film et l’atelier sont fondus dans le décor par des masques doux (avec préfixe
-Safari), sans panneaux à bord dur. Les lettres IKALO s’écartent dans la profondeur,
-le plan du film avance, et la caméra Three.js orbite autour du volume. Tous ces
-mouvements suivent le défilement ; aucune nouvelle boucle de rendu au repos.
-Le maillage reste sous 3 000 sommets, avec anticrénelage et pixel ratio plafonné
-à 1,25 sur mobile / 1,5 sur ordinateur. Le détourage WebP avec alpha pèse environ 286 Ko.
+- `hero-cinema.css` cible uniquement `#hero` : sacs visibles dès le premier écran,
+  film entier sans recadrage excessif, typographie centrée plus courte, aucun lettrage
+  fantôme. Le cadre vidéo reprend exactement le ratio 16:9 pour supprimer les bords
+  internes de letterboxing ; deux masques linéaires fondent les véritables bords.
+- `atelier-restored.css` cible uniquement `#atelier` : présentation, photo et mouvements
+  restaurés depuis `1d02b99`, avant la refonte immersive `4d977a3`. Les nouvelles règles
+  de l’ouverture ne peuvent pas modifier ce chapitre.
+- `opening.css` conserve les styles du fil et les contrôles partagés.
+- Le fil, les collections 03–04, la boutique et les curseurs natifs sont préservés.
+
+La géométrie du fil reste sous 3 000 sommets, avec anticrénelage et pixel ratio
+plafonné à 1,25 sur mobile / 1,5 sur ordinateur. Pas de nouvelle animation au repos.
+Le détourage WebP déjà présent (utilisé par le fil) pèse environ 286 Ko.
 
 ### Visuel détouré
 

@@ -1,0 +1,49 @@
+/* Exact chapter 02 presentation restored from 1d02b99, scoped against future hero edits. */
+#atelier .depth-sticky{background:transparent}
+#atelier{position:relative;scroll-margin-top:0}
+#atelier .depth-sticky{position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate}
+#atelier .atelier-beat{position:absolute;inset:0;opacity:0;visibility:hidden;transform-origin:50% 60%}
+#atelier .atelier-beat:first-child{opacity:1;visibility:visible}
+#atelier .atelier-beat em{color:#622b3b}
+#atelier .cinema-link{display:inline-flex;gap:26px;align-items:center;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:8px;font-size:.76rem;margin-top:24px}
+#atelier .cinema-link span{font-size:1.15rem}
+#atelier .film-toggle{font-size:.7rem;display:inline-flex;align-items:center;gap:12px;padding:10px 16px;min-height:42px;border-radius:99px;background:#f3ece3e8;color:var(--ink);border:1px solid #1b171422}
+#atelier .scene-progress{position:absolute;bottom:0;left:0;right:0;height:2px;background:#1b171415}
+#atelier .scene-progress i{display:block;width:100%;height:100%;background:#622b3b;transform:scaleX(0);transform-origin:left}
+#atelier .atelier-beat h2{font:400 clamp(2.5rem,4.2vw,5rem)/1.05 var(--serif);letter-spacing:-.045em}
+#atelier .atelier-beat p{font-size:.87rem;line-height:1.8;margin-top:24px;color:var(--ink-2)}
+#atelier .depth-foot{position:absolute;bottom:30px;left:4vw;right:4vw;z-index:3;display:flex;justify-content:space-between;align-items:center;font-size:.65rem;letter-spacing:.05em}
+#atelier .depth-foot a{text-decoration:none;display:inline-flex;gap:26px;align-items:center;padding:8px 0}
+#atelier .depth-foot a span{font-size:1.2rem}
+#atelier{height:230svh;background:#e8dfd3}
+#atelier .depth-sticky{perspective:1400px}
+#atelier .atelier-narrative{position:absolute;left:6vw;top:32%;width:44%;height:330px;z-index:3;perspective:1100px}
+#atelier .atelier-beat h2{font-size:clamp(2.5rem,5vw,5.6rem)}
+#atelier .atelier-depth-stage{position:absolute;left:55%;right:7%;top:17%;bottom:12%;perspective:1000px;transform-style:preserve-3d}
+#atelier .atelier-plane{position:absolute;inset:0;margin:0;transform-origin:50% 60%;backface-visibility:hidden}
+#atelier .atelier-plane img,#atelier .atelier-plane video{width:100%;height:100%;object-fit:cover;border-radius:4px;box-shadow:0 24px 60px -30px #1b171470}
+#atelier .atelier-plane figcaption{font-size:.62rem;position:absolute;top:calc(100% + 15px);left:0;right:0}
+#atelier .atelier-process .film-toggle{position:absolute;right:15px;bottom:15px}
+#atelier .atelier-result{transform:translate3d(20%,0,-260px) rotateY(-16deg);opacity:0}
+#atelier.scene-active .atelier-beat{will-change:transform,opacity}
+@media(max-width:760px){
+#atelier .cinema-link{font-size:.72rem;margin-top:17px}
+#atelier .depth-foot{left:24px;right:24px;bottom:20px;font-size:.6rem}
+#atelier{height:215svh}
+#atelier .atelier-narrative{left:24px;right:24px;top:18%;width:auto;height:180px}
+#atelier .atelier-beat h2{font-size:clamp(2.1rem,9vw,3.5rem)}
+#atelier .atelier-beat p{font-size:.75rem;margin-top:15px;line-height:1.6}
+#atelier .atelier-beat .cinema-link{margin-top:12px}
+#atelier .atelier-depth-stage{left:24%;right:10%;top:48%;bottom:12%}
+#atelier .atelier-plane figcaption{font-size:.54rem;top:calc(100% + 9px)}
+}
+@media(prefers-reduced-motion:reduce){
+#atelier{height:auto;min-height:100svh}
+#atelier .depth-sticky{height:auto;min-height:100svh;position:relative;padding:135px 24px 60px}
+#atelier .atelier-narrative{position:relative;inset:auto;width:auto;height:auto}
+#atelier .atelier-beat{position:relative;inset:auto;opacity:1;visibility:visible;transform:none;margin-bottom:45px}
+#atelier .atelier-depth-stage{position:relative;inset:auto;width:min(78vw,400px);height:430px;margin:35px auto}
+#atelier .atelier-result{display:none}
+#atelier .depth-foot{position:relative;inset:auto;margin-top:35px}
+#atelier .scene-progress{display:none}
+}

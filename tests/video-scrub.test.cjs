@@ -1,7 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { createScrubber } = require('../video-scrub.js');
-function fixture(duration = 10, readyState = 1) {
+function fixture(duration = 10, readyState = 1, options = {}) {
   const handlers = {}, seeks = [], shown = [];
   let time = 0;
   const video = {
@@ -12,7 +12,7 @@ function fixture(duration = 10, readyState = 1) {
     get currentTime() { return time; },
     set currentTime(value) { time = value; this.seeking = true; seeks.push(value); },
   };
-  const scrub = createScrubber(video, p => shown.push(p));
+  const scrub = createScrubber(video, p => shown.push(p), options);
   return { video, seeks, shown, scrub,
     emit(name) { handlers[name]?.(); },
     finish() { video.seeking = false; handlers.seeked?.(); },
@@ -63,4 +63,20 @@ test('boundary, invalid input and short-video handling stay finite and within du
 test('disposal removes listeners and stops further work', () => {
   const s = fixture(); s.scrub.dispose();
   s.scrub.update(.5, true); s.emit('loadedmetadata'); assert.equal(s.seeks.length, 0);
+});
+
+test('nonlinear film keeps captions tied to the decoded narrative position, not source time', () => {
+  const { heroTime } = require('../opening.js');
+  const s = fixture(10,1,{mapTime:heroTime});
+  s.scrub.update(0,true); s.finish();
+  assert.equal(s.video.currentTime,5.5);
+  assert.equal(s.shown.at(-1),0);
+  s.scrub.update(.3,true); s.finish();
+  assert.ok(s.video.currentTime < 1.1);
+  assert.equal(s.shown.at(-1),.3);
+  s.scrub.update(.65,true);
+  s.scrub.update(.9,true);
+  s.finish(); assert.equal(s.shown.at(-1),.65);
+  s.finish(); assert.equal(s.shown.at(-1),.9);
+  assert.equal(s.video.playCalls,0);
 });

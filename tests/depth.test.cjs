@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { beat, smooth, clamp } = require('../opening.js');
+const { beat, smooth, clamp, heroTime } = require('../opening.js');
 test('first and last scenes are fully readable at either scroll boundary', () => {
   assert.equal(beat(0, 0, 3).opacity, 1);
   assert.equal(beat(1, 2, 3).opacity, 1);
@@ -38,12 +38,11 @@ test('timeline browser integration coalesces scroll frames and changes narrative
   const heroVideo = { pause() {} };
   const map = { '#hero': scenes[0], '.hero-portal': element(), '.cinema-video': heroVideo, '#filmInstructions': element(), '.thread-detail': element(), '#threadCanvas': element(), '.thread-fallback path': element(), '.atelier-process': process, '.atelier-result': result };
   const scrubUpdates = [];
-  const letters = Array.from({ length: 5 }, element);
   let filmFrame;
   const addEventListener = (name, fn) => { handlers[name] = fn; };
   const window = { dispatchEvent(e) { events.push(e.type); }, IKALO_CREATE_SCRUBBER: (video, callback) => { filmFrame = callback; return { setActive() {}, update(p, enabled) { scrubUpdates.push({ p, enabled }); } }; } };
   runInNewContext(readFileSync(require.resolve('../opening.js'),'utf8'), {
-    document: { hidden: false, querySelectorAll: selector => selector === '[data-depth-scene]' ? scenes : letters, querySelector: s => map[s], addEventListener },
+    document: { hidden: false, querySelectorAll: () => scenes, querySelector: s => map[s], addEventListener },
     window, innerHeight: 100, matchMedia: () => ({ matches: false, addEventListener() {} }),
     addEventListener, requestAnimationFrame: fn => frames.push(fn),
     Event: class { constructor(type) { this.type = type; } },
@@ -53,10 +52,7 @@ test('timeline browser integration coalesces scroll frames and changes narrative
   assert.ok(events.includes('ikalo:thread'));
   assert.equal(frames.length, 0, 'no perpetual animation');
   assert.equal(scrubUpdates[0].enabled, true);
-  assert.equal(letters[0].style.opacity, '0.100');
   filmFrame(.6);
-  assert.equal(letters[0].style.opacity, '0.000');
-  assert.match(letters[0].style.transform, /450px/);
   assert.equal(scenes[0].beats[1].inert, false);
   assert.match(map['.hero-portal'].style.transform, /rotateY/);
   scenes[1].top = -90;
@@ -65,4 +61,14 @@ test('timeline browser integration coalesces scroll frames and changes narrative
   assert.equal(scenes[1].beats[1].style.opacity, '1.000');
   assert.equal(scenes[1].beats[0].inert, true);
   assert.equal(frames.length, 0);
+});
+
+test('hero opens on the finished bags, traces back to fabric, then completes the transformation', () => {
+  const r = { start: .25, end: 10 - 1/24 };
+  assert.ok(heroTime(0,r) > 5.4 && heroTime(0,r) < 5.6);
+  assert.ok(heroTime(.32,r) < .75);
+  assert.ok(Math.abs(heroTime(.32 - 1e-8,r) - heroTime(.32 + 1e-8,r)) < 1e-5);
+  assert.ok(Math.abs(heroTime(1,r) - r.end) < 1e-10);
+  for (let i=1;i<=32;i++) assert.ok(heroTime(i/100,r) < heroTime((i-1)/100,r));
+  for (let i=34;i<=100;i++) assert.ok(heroTime(i/100,r) > heroTime((i-1)/100,r));
 });
