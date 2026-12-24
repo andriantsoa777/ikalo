@@ -2,7 +2,7 @@
 
 Site vitrine et boutique d'IKALO : crochet fait main à partir de tissus récupérés.
 
-- Histoire en 3D au défilement (fil tressé en WebGL, tunnel, anneau, galerie)
+- Histoire en 3D au défilement (nom crocheté qui devient un sac, anneau, galerie)
 - Boutique : fiches produit, panier, commande
 - Site statique : HTML, CSS, JavaScript, Three.js et Lenis inclus dans `assets/vendor`
 
@@ -10,45 +10,22 @@ Site vitrine et boutique d'IKALO : crochet fait main à partir de tissus récup�
 
 Tout se règle dans `config.js`.
 
-## Storytelling au défilement (accueil, chapitres 01–02)
+## Ouverture et chapitre 01 : une seule scène 3D
 
-- L’introduction montre les sacs dès l’arrivée (vers 5,5 s du film), remonte à
-  l’origine du tissu sur le premier tiers du défilement, puis rejoue la transformation
-  jusqu’à la pièce finale. Le visiteur pilote ce flashback, sans lecture automatique.
-- `video-scrub.js` ne garde qu’une recherche vidéo en cours et la dernière cible.
-  Les textes de `opening.js` suivent la position narrative de l’image décodée (`seeked`),
-  y compris lorsqu’un même instant du film est utilisé avant et après le flashback.
-- `assets/video/hero-scroll.mp4` reprend exclusivement les images du film d’origine :
-  1280 × 720, 24 i/s, image clé toutes les 4 images, sans audio et MP4 fast-start.
-  L’original `hero.mp4` est conservé.
-- Le chapitre 01 transforme une lanière en boucle puis en volume de mailles arrondi avec
-  deux morph targets Three.js. Environ 2 500 sommets, aucune ombre ni post-traitement.
-  Import à l’approche et rendu uniquement au défilement, jamais en boucle au repos.
-- Le chapitre se termine sur une silhouette détourée du sac, sans encadrement.
-  Les photos originales de la boutique restent inchangées.
-- `video-controls.js` ne gère que la lecture de l’atelier ; pas la vidéo pilotée.
-- Mouvement réduit : tous les textes sont lisibles, vidéo en lecture manuelle avec
-  contrôles natifs. SVG et photo de secours si WebGL est indisponible.
-- Curseurs natifs. Les contenus et styles des collections 03–04 restent inchangés.
+Les mailles qui écrivent IKALO sont celles qui deviennent le sac : le nom se défait,
+le visiteur traverse un tunnel de fil, puis le sac se crochète rang par rang et laisse
+la place à la vraie photo.
+
+- `stitch-layout.js` : position de chaque maille (nom, fil, sac) et chronologie. Sans Three.js ni DOM.
+- `stage3d.js` : rendu WebGL (900 mailles maximum), lumière, liens de tissu, crochet, caméra.
+  Le rendu s’arrête hors de ces deux sections et onglet masqué ; la résolution baisse
+  seule sur un appareil lent.
+- `opening.js` : phrases (`data-from` / `data-to` dans `index.html`) et défilement de l’atelier.
+- `opening.css` : styles de l’ouverture et du chapitre 01. `atelier-restored.css` ne cible que `#atelier`.
+- Mouvement réduit ou WebGL absent : images fixes et tous les textes lisibles (classe `no-stage`).
 
 Tests sans dépendances : `node --test tests/*.test.cjs`.
 Aperçu : `python3 -m http.server 8765` puis `http://localhost:8765`.
-
-## Présentations isolées
-
-- `hero-cinema.css` cible uniquement `#hero` : sacs visibles dès le premier écran,
-  film entier sans recadrage excessif, typographie centrée plus courte, aucun lettrage
-  fantôme. Le cadre vidéo reprend exactement le ratio 16:9 pour supprimer les bords
-  internes de letterboxing ; deux masques linéaires fondent les véritables bords.
-- `atelier-restored.css` cible uniquement `#atelier` : présentation, photo et mouvements
-  restaurés depuis `1d02b99`, avant la refonte immersive `4d977a3`. Les nouvelles règles
-  de l’ouverture ne peuvent pas modifier ce chapitre.
-- `opening.css` conserve les styles du fil et les contrôles partagés.
-- Le fil, les collections 03–04, la boutique et les curseurs natifs sont préservés.
-
-La géométrie du fil reste sous 3 000 sommets, avec anticrénelage et pixel ratio
-plafonné à 1,25 sur mobile / 1,5 sur ordinateur. Pas de nouvelle animation au repos.
-Le détourage WebP déjà présent (utilisé par le fil) pèse environ 286 Ko.
 
 ### Visuel détouré
 

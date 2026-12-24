@@ -18,7 +18,7 @@ function selectors(css) {
   }
   return result;
 }
-for (const [file, scope] of [['hero-cinema.css','#hero'],['atelier-restored.css','#atelier']]) {
+for (const [file, scope] of [['atelier-restored.css','#atelier']]) {
   test(`${file} cannot affect the other chapters`, () => {
     const rules = selectors(readFileSync(require.resolve('../' + file),'utf8'));
     assert.ok(rules.length > 10);
