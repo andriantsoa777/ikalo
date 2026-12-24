@@ -26,29 +26,6 @@
     }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
   }
 
-  /* ---------- écran d'entrée ---------- */
-  const pl = $("#preloader"), plCount = $("#plCount");
-  const start = performance.now();
-  let target = 0, shown = 0, done = false;
-  const heroV = $(".hero-video");
-  const waits = [
-    document.fonts ? document.fonts.ready : Promise.resolve(),
-    new Promise(r => heroV.readyState >= 3 ? r() : (heroV.addEventListener("canplaythrough", r, { once: true }), setTimeout(r, 4000))),
-    new Promise(r => document.readyState === "complete" ? r() : addEventListener("load", r, { once: true }))
-  ];
-  let got = 0;
-  waits.forEach(p => p.then(() => { got++; }));
-  if (document.fonts) document.fonts.ready.then(() => pl.classList.add("go")); else pl.classList.add("go");
-  setTimeout(() => pl.classList.add("go"), 600);
-  lenis && lenis.stop();
-  function finish() {
-    if (done) return; done = true;
-    pl.classList.add("out");
-    setTimeout(() => { document.body.classList.remove("is-loading"); lenis && lenis.start(); }, 550);
-    setTimeout(() => pl.remove(), 1300);
-  }
-  if (reduce) { pl.remove(); document.body.classList.remove("is-loading"); }
-
   /* ---------- curseur ---------- */
   const cur = $("#cursor"), label = $("#cursorLabel");
   let cx = innerWidth / 2, cy = innerHeight / 2, px = cx, py = cy;
@@ -109,17 +86,6 @@
   let lastY = scrollY, vel = 0;
   function loop(t) {
     lenis && lenis.raf(t);
-
-    // compteur d'entrée
-    if (!done && pl.isConnected) {
-      const elapsed = performance.now() - start;
-      target = Math.min(100, Math.max(got / waits.length * 100, 0) * .6 + clamp(elapsed / 2600) * 40);
-      if (got === waits.length) target = Math.min(100, target + clamp((elapsed - 1800) / 900) * 100);
-      shown += (target - shown) * .08;
-      plCount.textContent = Math.round(shown);
-      if (shown > 99.4 && elapsed > 2700) { plCount.textContent = 100; finish(); }
-      if (elapsed > 9000) finish();
-    }
 
     // curseur
     if (fine) {

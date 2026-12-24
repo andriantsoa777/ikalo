@@ -24,17 +24,6 @@
   }), { rootMargin: "200px" });
   $$("video[data-lazy]").forEach(v => { v.preload = "none"; vio.observe(v); });
 
-  /* ---------- héro : profondeur à la souris ---------- */
-  const heroStage = $("#heroStage"), layers = $$(".layer", heroStage);
-  let mx = 0, my = 0, tx = 0, ty = 0;
-  addEventListener("pointermove", e => { mx = e.clientX / vw - .5; my = e.clientY / vh - .5; }, { passive: true });
-
-  /* ---------- 01 tunnel ---------- */
-  const tunnel = $("#fil"), filLines = $$(".fil-line", tunnel);
-
-  /* ---------- 02 atelier ---------- */
-  const atelier = $("#atelier"), s1 = $(".screen.s1"), s2 = $(".screen.s2"), steps = $$(".step");
-
   /* ---------- 03 anneau ---------- */
   const rouge = $("#collections"), ring = $("#ring"), ringFigs = $$("figure", ring);
   let radius = 0;
@@ -55,37 +44,6 @@
   const bar = $("#progressBar"), nav = $("#nav");
 
   function frame() {
-    // héro
-    tx += (mx - tx) * .06; ty += (my - ty) * .06;
-    const hp = clamp(scrollY / vh);
-    if (!reduce) {
-      heroStage.style.transform = `translateY(${hp * 120}px) rotateX(${ty * -8}deg) rotateY(${tx * 10}deg)`;
-      layers.forEach(l => {
-        const d = +l.dataset.depth;
-        l.style.transform = `translate3d(${tx * d * -.4}px,${ty * d * -.4}px,${d}px)`;
-      });
-      heroStage.style.opacity = 1 - hp * 1.1;
-    }
-
-    // le fil : une phrase à la fois
-    const tp = prog(tunnel), nL = filLines.length;
-    filLines.forEach((el, i) => {
-      const k = tp * nL - i;
-      const fin = i === 0 ? 1 : clamp(k / .22);
-      const fout = i === nL - 1 ? 1 : clamp((1 - k) / .22);
-      const o = (k > -0.01 && k < 1.01) ? Math.min(fin, fout) : 0;
-      const dir = fin < 1 ? 1 - fin : -(1 - fout);
-      el.style.opacity = o.toFixed(3);
-      el.style.transform = `translate(-50%,-50%) translateY(${dir * 40}px)`;
-      el.style.filter = o > .99 ? "none" : `blur(${(1 - o) * 10}px)`;
-    });
-
-    // atelier
-    const ap = prog(atelier);
-    s1.style.transform = `translateY(${(1 - ap) * 60}px) rotateY(${18 - ap * 34}deg) rotateX(${4 - ap * 6}deg) translateZ(${ap * 40}px)`;
-    s2.style.transform = `translateY(${(.5 - ap) * 160}px) rotateY(${-26 + ap * 30}deg) translateZ(${80 - ap * 40}px)`;
-    steps.forEach((s, i) => s.classList.toggle("on", ap >= i / 3 - .02));
-
     // anneau
     const rp = prog(rouge);
     ring.style.transform = `translateZ(${-radius}px) rotateX(-6deg) rotateY(${-rp * 315 - 10}deg)`;
