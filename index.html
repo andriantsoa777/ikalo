@@ -16,12 +16,9 @@
 <link rel="stylesheet" href="assets/vendor/lenis.css?v=1798064267">
 <link rel="stylesheet" href="styles.css?v=1798064267">
 <link rel="stylesheet" href="wow.css?v=1798064267">
-<link rel="stylesheet" href="opening.css?v=20261224">
+<link rel="stylesheet" href="opening.css?v=20261224b">
 </head>
 <body>
-
-<div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-label" id="cursorLabel"></span></div>
-<div class="grain" aria-hidden="true"></div>
 
 <header class="nav" id="nav">
   <a class="logo" href="#top" aria-label="IKALO, accueil">IKALO</a>
@@ -40,51 +37,55 @@
 
 <main id="top">
 
-  <!-- OUVERTURE · une image, une promesse -->
-  <section class="hero opening-hero" id="hero" aria-labelledby="heroTitle">
-    <div class="hero-stage" id="heroStage">
-      <p class="eyebrow">Crochet libre. Pièces uniques.</p>
-      <h1 id="heroTitle">Une autre vie.<br><em>Une autre allure.</em></h1>
-      <p class="hero-sub">Des tissus qui ont vécu.<br>Des pièces qu’on n’oublie pas.</p>
-      <a class="btn opening-button" href="#boutique">Trouver ma pièce <span aria-hidden="true">↗</span></a>
-      <a class="opening-story-link" href="#fil">Et derrière chaque maille, une histoire <span aria-hidden="true">↓</span></a>
+  <!-- OUVERTURE · la vidéo d’origine, dans un espace en profondeur -->
+  <section class="hero cinema-hero" id="hero" aria-labelledby="heroTitle" data-depth-scene>
+    <div class="cinema-sticky">
+      <div class="hero-portal depth-object">
+        <video class="cinema-video" autoplay src="assets/video/hero.mp4" poster="assets/video/hero-poster.jpg" muted loop playsinline preload="metadata" data-story-video aria-label="Des rubans de tissu s’assemblent en sacs IKALO"></video>
+      </div>
+      <div class="cinema-shade" aria-hidden="true"></div>
+      <div class="cinema-copy">
+        <p class="eyebrow">IKALO · Crochet libre</p>
+        <h1 id="heroTitle">La matière<br><em>prend vie.</em></h1>
+        <p>Un tissu oublié. Une pièce qu’on n’oublie pas.</p>
+        <a class="cinema-link" href="#fil">Suivre le fil <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="cinema-tools"><span>Fait main. Jamais deux fois.</span><button class="film-toggle" type="button" aria-label="Lire la vidéo" aria-pressed="true">Lire ▷</button></div>
+      <div class="scene-progress" aria-hidden="true"><i></i></div>
     </div>
-    <figure class="hero-portrait">
-      <img id="heroImage" src="assets/img/sacs-ruban.webp" alt="Trois sacs crochetés à la main, noir, écru et rose, ornés de rubans" width="900" height="720" fetchpriority="high">
-      <figcaption><span>Des tissus récupérés. Du caractère.</span><span aria-hidden="true">01 — IKALO</span></figcaption>
-    </figure>
-    <div class="hero-bottom" aria-hidden="true"><span>La matière change. L’histoire continue.</span><span>Fait main, autrement.</span></div>
   </section>
 
-  <!-- 01 · LE FIL -->
-  <section class="tunnel opening-story" id="fil" data-chapter aria-labelledby="storyTitle">
-    <div class="story-visual">
-      <img src="assets/img/sac-lavande.webp" alt="Détail des mailles et des lanières de tissu d’un sac lavande, écru et noir" width="1400" height="1860" loading="lazy">
-      <span class="material-note">Le tissu devient fil.<br>Le fil devient une pièce.</span>
-    </div>
-    <div class="story-copy">
+  <!-- 01 · voyager le long d’un vrai fil 3D -->
+  <section class="tunnel depth-story" id="fil" data-chapter data-depth-scene aria-label="Le fil, de la matière à la pièce">
+    <div class="depth-sticky">
       <div class="chapter-tag"><b>01</b> Le fil</div>
-      <h2 id="storyTitle">Rien de neuf.<br><em>Tout à réinventer.</em></h2>
-      <p>Un tee-shirt oublié. Une couleur qui reste.<br>On découpe, on crochète, on transforme.</p>
-      <p class="story-last">Ce qui devait finir au fond d’un placard<br>trouve une nouvelle place. Avec vous.</p>
-      <a class="opening-text-link" href="#atelier">Entrez dans l’atelier <span aria-hidden="true">↘</span></a>
+      <div class="thread-fallback" aria-hidden="true"><svg viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice"><path d="M-100 450 C200 450 130 40 410 170 S580 580 780 250 S1050 0 1150 250"/><path d="M-100 470 C200 470 150 60 425 190 S600 600 800 270 S1070 20 1170 270"/></svg></div>
+      <canvas id="threadCanvas" class="depth-thread" aria-hidden="true"></canvas>
+      <div class="depth-words">
+        <div class="story-beat" data-beat="0"><h2>Un tissu oublié.<br><em>Tout commence là.</em></h2><p>Ce qui reste mérite une autre histoire.</p></div>
+        <div class="story-beat" data-beat="1"><h2>On le sauve.<br><em>On en fait un fil.</em></h2><p>Découpé en lanières. Prêt à se réinventer.</p></div>
+        <div class="story-beat" data-beat="2"><h2>Maille après maille,<br><em>l’histoire se noue.</em></h2><p>La matière change. Son caractère reste.</p></div>
+      </div>
+      <div class="depth-foot"><span class="beat-count" aria-hidden="true">01 / 03</span><a href="#atelier">Vers l’atelier <span aria-hidden="true">↘</span></a></div>
+      <div class="scene-progress" aria-hidden="true"><i></i></div>
     </div>
   </section>
 
-  <!-- 02 · L’ATELIER -->
-  <section class="atelier opening-atelier" id="atelier" data-chapter aria-labelledby="atelierTitle">
-    <div class="atelier-copy">
+  <!-- 02 · du geste à la pièce, deux plans dans le même espace -->
+  <section class="atelier depth-atelier" id="atelier" data-chapter data-depth-scene aria-label="L’atelier, du geste à la pièce">
+    <div class="depth-sticky">
       <div class="chapter-tag"><b>02</b> L’atelier</div>
-      <h2 id="atelierTitle">Les mains créent.<br><em>La matière décide.</em></h2>
-      <p>Pas de série. Pas de copie parfaite.<br>Juste le fil, le geste, et le temps qu’il faut.</p>
-      <p>Chaque maille garde la trace de la main.<br>C’est ce qui rend votre pièce irremplaçable.</p>
-      <a class="opening-text-link" href="#collections">Voir ce qui prend forme <span aria-hidden="true">↘</span></a>
+      <div class="atelier-narrative">
+        <div class="atelier-beat" data-beat="0"><h2>Le geste.<br><em>Encore et encore.</em></h2><p>Les mains cherchent. La forme se dessine.<br>Chaque maille prend le temps qu’il faut.</p></div>
+        <div class="atelier-beat" data-beat="1"><h2>Pas une copie.<br><em>Votre pièce.</em></h2><p>Les mêmes mains. Jamais la même histoire.</p><a class="cinema-link" href="#collections">Découvrir les collections <span aria-hidden="true">↘</span></a></div>
+      </div>
+      <div class="atelier-depth-stage">
+        <figure class="atelier-plane atelier-result depth-object"><img src="assets/img/sac-lavande.webp" width="1400" height="1860" loading="lazy" alt="Une pièce unique, crochetée en tissus lavande, écru et noir"><figcaption>Une autre vie. Une seule pièce.</figcaption></figure>
+        <figure class="atelier-plane atelier-process depth-object"><video src="assets/video/atelier.mp4" poster="assets/video/atelier.jpg" muted loop playsinline preload="none" data-story-video aria-label="Le travail à la main dans l’atelier IKALO"></video><button class="film-toggle" type="button" aria-label="Lire la vidéo" aria-pressed="true">Lire ▷</button><figcaption>Dans l’intimité de l’atelier</figcaption></figure>
+      </div>
+      <div class="depth-foot"><span>Du geste à la pièce.</span><a href="#collections">La suite <span aria-hidden="true">↓</span></a></div>
+      <div class="scene-progress" aria-hidden="true"><i></i></div>
     </div>
-    <figure class="atelier-film">
-      <video src="assets/video/atelier.mp4" poster="assets/video/atelier.jpg" muted loop playsinline preload="none" aria-label="Dans l’atelier, création d’une pièce en crochet sur un mannequin"></video>
-      <button class="film-toggle" type="button" aria-label="Mettre la vidéo en pause" aria-pressed="false">Pause <span aria-hidden="true">Ⅱ</span></button>
-      <figcaption><span>Dans l’intimité de l’atelier</span><span>Chaque geste compte.</span></figcaption>
-    </figure>
   </section>
 
   <!-- 03 · ROUGE : carrousel cylindrique -->
@@ -263,10 +264,11 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/vendor/lenis.min.js?v=1798064267"></script>
 <script src="config.js?v=1798064267"></script>
-<script src="app.js?v=20261224"></script>
-<script src="wow.js?v=20261224"></script>
-<script src="opening.js?v=20261224"></script>
+<script src="app.js?v=20261224b"></script>
+<script src="wow.js?v=20261224b"></script>
+<script src="opening.js?v=20261224b"></script>
+<script src="video-controls.js?v=20261224b"></script>
+<script type="module" src="thread.js?v=20261224b"></script>
 </body>
 </html>

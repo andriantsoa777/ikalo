@@ -1,113 +1,95 @@
-/* IKALO · le fil 3D : deux fils (rouge et crème) tressés, que la caméra suit pendant le chapitre « Le fil ». */
-import * as THREE from "./assets/vendor/three.module.min.js";
+/* Actual 3D geometry, loaded on approach and rendered only when scroll changes. */
+const canvas = document.getElementById('threadCanvas');
+const section = document.getElementById('fil');
+let draw = null;
+let loading = false;
+let latest = null;
+let failed = false;
 
-const canvas = document.getElementById("threadCanvas");
-const section = document.getElementById("fil");
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-let renderer;
-try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-} catch (e) { canvas.remove(); throw e; }
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = .95;
-
-const scene = new THREE.Scene();
-const CREAM = 0xf3ece3;
-scene.fog = new THREE.Fog(CREAM, 2.6, 11);
-const camera = new THREE.PerspectiveCamera(58, 1, 0.05, 60);
-
-/* ---- texture de torsion du fil (bump) ---- */
-function twistTexture() {
-  const c = document.createElement("canvas"); c.width = 128; c.height = 32;
-  const g = c.getContext("2d");
-  g.fillStyle = "#808080"; g.fillRect(0, 0, 128, 32);
-  for (let i = -4; i < 20; i++) {
-    const grad = g.createLinearGradient(i * 8, 0, i * 8 + 10, 32);
-    grad.addColorStop(0, "#202020"); grad.addColorStop(.5, "#ffffff"); grad.addColorStop(1, "#202020");
-    g.fillStyle = grad;
-    g.beginPath(); g.moveTo(i * 8, 0); g.lineTo(i * 8 + 6, 0); g.lineTo(i * 8 + 18, 32); g.lineTo(i * 8 + 12, 32); g.fill();
+async function initialize() {
+  loading = true;
+  try {
+    const THREE = await import('./assets/vendor/three.module.min.js');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'low-power' });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 700 ? 1 : 1.35));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0xf3ece3, 5, 16);
+    const camera = new THREE.PerspectiveCamera(54, 1, .1, 50);
+    const points = [];
+    for (let i = 0; i <= 40; i++) {
+      const u = i / 40;
+      points.push(new THREE.Vector3(Math.sin(u * 13) * 2.5, Math.cos(u * 10) * .8 - .9, 3 - u * 36));
+    }
+    const path = new THREE.CatmullRomCurve3(points);
+    const up = new THREE.Vector3(0, 1, 0);
+    const tangent = new THREE.Vector3();
+    const normal = new THREE.Vector3();
+    const binormal = new THREE.Vector3();
+    const colors = [0x815365, 0xd5c4aa, 0xaaa0c4];
+    colors.forEach((color, strand) => {
+      const pts = [];
+      for (let i = 0; i <= 220; i++) {
+        const u = i / 220;
+        const point = path.getPointAt(u);
+        path.getTangentAt(u, tangent);
+        normal.crossVectors(tangent, up).normalize();
+        binormal.crossVectors(tangent, normal).normalize();
+        const angle = u * 120 + strand * Math.PI * 2 / 3;
+        pts.push(point.addScaledVector(normal, Math.cos(angle) * .14).addScaledVector(binormal, Math.sin(angle) * .14));
+      }
+      const geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 300, .09, 6, false);
+      scene.add(new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color, roughness: .8, metalness: 0 })));
+    });
+    scene.add(new THREE.HemisphereLight(0xfffaf0, 0x655247, 2));
+    const light = new THREE.DirectionalLight(0xffffff, 2.5);
+    light.position.set(3, 5, 4); scene.add(light);
+    const at = new THREE.Vector3(), ahead = new THREE.Vector3();
+    let width = 0, height = 0;
+    draw = state => {
+      if (!state?.active || state.reduced || document.hidden) return;
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (!w || !h) return;
+      if (width !== w || height !== h) {
+        width = w; height = h;
+        renderer.setSize(w, h, false); camera.aspect = w / h;
+        camera.fov = w < 700 ? 64 : 54; camera.updateProjectionMatrix();
+      }
+      const u = .02 + state.progress * .88;
+      path.getPointAt(u, at); path.getPointAt(Math.min(1, u + .07), ahead);
+      camera.position.set(at.x + 1.6, at.y + 2.2, at.z + 3.9);
+      camera.lookAt(ahead.x, ahead.y + 1.9, ahead.z);
+      camera.rotateZ(Math.sin(state.progress * Math.PI) * .14);
+      renderer.render(scene, camera);
+      section.classList.add('has-webgl');
+    };
+    canvas.addEventListener('webglcontextlost', event => {
+      event.preventDefault(); failed = true; draw = null;
+      section.classList.remove('has-webgl');
+    });
+    draw(latest);
+  } catch {
+    // Keep the decorative SVG and all narrative text if WebGL is unavailable.
+    failed = true; canvas.hidden = true;
   }
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  return t;
 }
-const bump = twistTexture();
+window.addEventListener('ikalo:thread', event => {
+  latest = event.detail;
+  if (!latest.active || latest.reduced || document.hidden || failed) return;
+  if (draw) draw(latest);
+  else if (!loading) initialize();
+});
+// Module execution may follow the first layout frame; request its current state.
+window.dispatchEvent(new Event('resize'));
 
-/* ---- chemin principal : une longue courbe qui serpente vers le fond ---- */
-const LEN = 64, N = 90;
-const spine = [];
-for (let i = 0; i <= N; i++) {
-  const k = i / N, z = 4 - k * LEN;
-  spine.push(new THREE.Vector3(Math.sin(k * 11) * 1.6 + Math.sin(k * 3.1) * .8, Math.cos(k * 8.3) * .9 + Math.sin(k * 2.2) * .5, z));
-}
-const path = new THREE.CatmullRomCurve3(spine, false, "catmullrom", .5);
-
-/* ---- deux fils qui s'enroulent autour du chemin ---- */
-function braid(phase, radius) {
-  const pts = [], M = 1400, up = new THREE.Vector3(0, 1, 0);
-  for (let i = 0; i <= M; i++) {
-    const u = i / M;
-    const p = path.getPointAt(u), tan = path.getTangentAt(u);
-    const nrm = new THREE.Vector3().crossVectors(tan, up).normalize();
-    const bin = new THREE.Vector3().crossVectors(tan, nrm).normalize();
-    const a = u * 150 + phase;
-    pts.push(p.clone().addScaledVector(nrm, Math.cos(a) * radius).addScaledVector(bin, Math.sin(a) * radius));
+const preference = matchMedia('(prefers-reduced-motion: reduce)');
+new IntersectionObserver(entries => {
+  const entry = entries[0];
+  if (!entry.isIntersecting || preference.matches || loading || failed) return;
+  if (!latest) {
+    const r = section.getBoundingClientRect();
+    latest = { active: true, reduced: false, progress: Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - innerHeight))) };
   }
-  return new THREE.CatmullRomCurve3(pts);
-}
-function yarn(curve, color, sheenColor, thick) {
-  const geo = new THREE.TubeGeometry(curve, 2600, thick, 14, false);
-  const tex = bump.clone(); tex.needsUpdate = true; tex.repeat.set(1400, 1);
-  const mat = new THREE.MeshPhysicalMaterial({
-    color, roughness: .55, metalness: 0, sheen: 1, sheenRoughness: .35, sheenColor: new THREE.Color(sheenColor),
-    clearcoat: .15, bumpMap: tex, bumpScale: 2.2
-  });
-  return new THREE.Mesh(geo, mat);
-}
-const red = yarn(braid(0, .075), 0x8a1418, 0xc9443f, .06);
-const cream = yarn(braid(Math.PI, .075), 0xefe2cf, 0xffffff, .05);
-const lilac = yarn(braid(Math.PI / 2, .11), 0xb8a6d9, 0xffffff, .025);
-scene.add(red, cream, lilac);
-
-/* ---- lumières ---- */
-scene.add(new THREE.HemisphereLight(0xfff6ea, 0xc9b8a6, 1.4));
-const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(3, 5, 4); scene.add(key);
-const lamp = new THREE.PointLight(0xffd7b0, 6, 6, 1.6); scene.add(lamp);
-
-/* ---- taille ---- */
-function resize() {
-  const w = canvas.clientWidth, h = canvas.clientHeight;
-  if (!w || !h) return;
-  renderer.setSize(w, h, false);
-  camera.aspect = w / h;
-  camera.fov = w < 700 ? 70 : 58;
-  camera.updateProjectionMatrix();
-}
-addEventListener("resize", resize); resize();
-
-let mx = 0, my = 0, sx = 0, sy = 0, smooth = 0;
-addEventListener("pointermove", e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true });
-
-const tmp = new THREE.Vector3(), look = new THREE.Vector3();
-function frame(t) {
-  requestAnimationFrame(frame);
-  const r = section.getBoundingClientRect();
-  if (r.bottom < 0 || r.top > innerHeight) return;           // hors écran : on ne dessine rien
-  const span = r.height - innerHeight;
-  const p = Math.min(1, Math.max(0, -r.top / span));
-  smooth += (p - smooth) * (reduce ? 1 : .08);
-  sx += (mx - sx) * .05; sy += (my - sy) * .05;
-
-  const u = .015 + smooth * .9;
-  path.getPointAt(u, tmp);
-  path.getPointAt(Math.min(1, u + .05), look);
-  camera.position.set(tmp.x + 1.25 + sx * .9, tmp.y + .55 - sy * .7, tmp.z + 2.6);
-  camera.lookAt(look.x, look.y + 1.05, look.z);
-  camera.rotateZ(Math.sin(t * .0003) * .05 + sx * .08);
-  lamp.position.copy(camera.position);
-  renderer.render(scene, camera);
-}
-requestAnimationFrame(frame);
+  initialize();
+}, { rootMargin: '150px' }).observe(section);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && draw) draw(latest); });

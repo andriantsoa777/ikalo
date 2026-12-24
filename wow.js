@@ -4,52 +4,6 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
-
-  /* ---------- défilement fluide ---------- */
-  let lenis = null;
-  if (window.Lenis && !reduce) {
-    lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 1, smoothWheel: true });
-    window.IKALO_LENIS = lenis;
-    document.addEventListener("click", e => {
-      const a = e.target.closest('a[href^="#"]');
-      if (!a || a.getAttribute("href").length < 2) return;
-      const t = document.querySelector(a.getAttribute("href"));
-      if (!t) return;
-      e.preventDefault();
-      lenis.scrollTo(t, { duration: 1.8 });
-    });
-    // bloque le défilement de fond quand une fenêtre est ouverte
-    new MutationObserver(() => {
-      const open = $(".modal:not([hidden])") || !$("#drawer").hidden;
-      open ? lenis.stop() : lenis.start();
-    }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
-  }
-
-  /* ---------- curseur ---------- */
-  const cur = $("#cursor"), label = $("#cursorLabel");
-  let cx = innerWidth / 2, cy = innerHeight / 2, px = cx, py = cy;
-  if (fine) {
-    document.body.classList.add("has-cursor");
-    cur.style.opacity = 0;
-    addEventListener("pointermove", e => { cx = e.clientX; cy = e.clientY; cur.style.opacity = 1; }, { passive: true });
-    document.addEventListener("pointerover", e => {
-      const card = e.target.closest(".card,.ring figure,.m-card,.t-card");
-      const link = e.target.closest("a,button,label,select,input,textarea");
-      cur.classList.toggle("big", !!card && !link?.matches("input,select,textarea"));
-      cur.classList.toggle("link", !card && !!link);
-      label.textContent = card ? (card.classList.contains("card") ? "Voir" : "Ikalo") : "";
-    });
-  } else cur.remove();
-
-  /* ---------- boutons aimantés ---------- */
-  if (fine) $$(".magnetic").forEach(b => {
-    b.addEventListener("pointermove", e => {
-      const r = b.getBoundingClientRect();
-      b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .3}px,${(e.clientY - r.top - r.height / 2) * .4}px)`;
-    });
-    b.addEventListener("pointerleave", () => b.style.transform = "");
-  });
 
   /* ---------- titres mot à mot ---------- */
   function split(el) {
@@ -77,37 +31,43 @@
   $$(".big").forEach(h => { split(h); reveal.observe(h); });
   $$(".atelier-copy p,.rouge-title p,.mer-intro p,.quote,.contact p,.promises").forEach(p => { p.classList.add("fade-up"); reveal.observe(p); });
 
-  /* ---------- bandeaux ---------- */
-  const marquees = $$("[data-marquee]").map(el => ({ el, dir: +(el.dataset.dir || 1), x: 0 }));
-
-  /* ---------- rouge : cercle ---------- */
+  /* The collection reveal keeps its original curve, but only updates on scroll. */
   const rougeSec = $("#collections"), rougeSticky = $("#rougeSticky");
-
-  let lastY = scrollY, vel = 0;
-  function loop(t) {
-    lenis && lenis.raf(t);
-
-    // curseur
-    if (fine) {
-      px += (cx - px) * .18; py += (cy - py) * .18;
-      cur.style.transform = `translate3d(${px}px,${py}px,0)`;
-    }
-
-    // vitesse de défilement
-    const y = scrollY; vel += ((y - lastY) - vel) * .12; lastY = y;
-    marquees.forEach(m => {
-      m.x -= (0.6 + Math.abs(vel) * .25) * m.dir;
-      const half = m.el.scrollWidth / 2;
-      if (m.x < -half) m.x += half; if (m.x > 0) m.x -= half;
-      m.el.style.transform = `translate3d(${m.x}px,0,0) skewX(${clamp(vel * -.15, -8, 8)}deg)`;
-    });
-
-    // ouverture du rouge
+  let pending = false;
+  function updateClip() {
+    pending = false;
     const r = rougeSec.getBoundingClientRect();
     const op = clamp(1 - r.top / innerHeight);
     rougeSticky.style.setProperty("--clip", reduce ? "150%" : (12 + op * 88) + "%");
-
-    requestAnimationFrame(loop);
   }
-  requestAnimationFrame(loop);
+  const schedule = () => { if (!pending) { pending = true; requestAnimationFrame(updateClip); } };
+  addEventListener("scroll", schedule, { passive: true });
+  addEventListener("resize", schedule, { passive: true });
+  schedule();
+
+  /* Only the on-screen marquee needs continuous frames. No layout reads per frame. */
+  const marquees = $$("[data-marquee]").map(el => ({ el, dir: +(el.dataset.dir || 1), x: 0, half: 0, active: false }));
+  let raf = 0, last = 0;
+  function tick(t) {
+    raf = 0;
+    if (document.hidden || reduce) { last = 0; return; }
+    const dt = last ? Math.min(40, t - last) : 16.67; last = t;
+    marquees.filter(m => m.active).forEach(m => {
+      m.x -= dt * .036 * m.dir;
+      if (m.half) { if (m.x < -m.half) m.x += m.half; if (m.x > 0) m.x -= m.half; }
+      m.el.style.transform = `translate3d(${m.x}px,0,0)`;
+    });
+    if (marquees.some(m => m.active)) raf = requestAnimationFrame(tick); else last = 0;
+  }
+  const start = () => { if (!raf && !reduce && !document.hidden && marquees.some(m => m.active)) raf = requestAnimationFrame(tick); };
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      const m = marquees.find(item => item.el === e.target);
+      m.active = e.isIntersecting; m.half = m.el.scrollWidth / 2;
+    });
+    start();
+  });
+  marquees.forEach(m => observer.observe(m.el));
+  document.addEventListener("visibilitychange", start);
+  addEventListener("resize", () => { marquees.forEach(m => m.half = m.el.scrollWidth / 2); });
 })();

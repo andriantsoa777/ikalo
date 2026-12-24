@@ -43,33 +43,43 @@
 
   const bar = $("#progressBar"), nav = $("#nav");
 
+  let framePending = false;
   function frame() {
+    framePending = false;
     // anneau
     const rp = prog(rouge);
-    ring.style.transform = `translateZ(${-radius}px) rotateX(-6deg) rotateY(${-rp * 315 - 10}deg)`;
+    if (rouge.getBoundingClientRect().top < vh && rouge.getBoundingClientRect().bottom > 0) ring.style.transform = `translateZ(${-radius}px) rotateX(-6deg) rotateY(${-rp * 315 - 10}deg)`;
 
     // mer
     const mp = prog(mer);
+    if (mer.getBoundingClientRect().top < vh && mer.getBoundingClientRect().bottom > 0) {
     track.style.transform = `translate3d(${-mp * (trackW - vw)}px,0,0)`;
-    mCards.forEach(c => {
-      const r = c.getBoundingClientRect();
+    const cardRects = mCards.map(c => c.getBoundingClientRect());
+    mCards.forEach((c, i) => {
+      const r = cardRects[i];
       const off = clamp(((r.left + r.width / 2) - vw / 2) / vw, -1, 1);
       c.style.transform = `rotateY(${off * -28}deg) translateZ(${-Math.abs(off) * 160}px)`;
     });
+
+    }
 
     // barre + nav
     const total = document.documentElement.scrollHeight - vh;
     bar.style.width = (scrollY / total * 100) + "%";
     nav.classList.toggle("solid", scrollY > vh * .6);
 
-    requestAnimationFrame(frame);
   }
+  const scheduleFrame = () => {
+    if (!framePending && !document.hidden) { framePending = true; requestAnimationFrame(frame); }
+  };
+  addEventListener("scroll", scheduleFrame, { passive: true });
+  document.addEventListener("visibilitychange", scheduleFrame);
 
-  const relayout = () => { vw = innerWidth; vh = innerHeight; layoutRing(); layoutMer(); };
+  const relayout = () => { vw = innerWidth; vh = innerHeight; layoutRing(); layoutMer(); scheduleFrame(); };
   addEventListener("resize", relayout);
   addEventListener("load", relayout);
   relayout();
-  requestAnimationFrame(frame);
+  scheduleFrame();
 
   /* ============================================================
      BOUTIQUE

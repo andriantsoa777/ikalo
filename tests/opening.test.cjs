@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { runInNewContext } = require('node:vm');
-const source = readFileSync(new URL('../opening.js', 'file://' + __filename), 'utf8');
+const source = readFileSync(new URL('../video-controls.js', 'file://' + __filename), 'utf8');
 
 function setup(reduced = false) {
   const listeners = new Map();
@@ -19,8 +19,9 @@ function setup(reduced = false) {
   const preference = Object.assign(eventTarget('preference'), { matches: reduced });
   const document = Object.assign(eventTarget('document'), {
     hidden: false,
-    querySelector(selector) { return selector.endsWith('video') ? video : button; },
+    querySelectorAll() { return [video]; },
   });
+  video.parentElement = { querySelector: () => button };
   let observe;
   runInNewContext(source, {
     document, matchMedia: () => preference,
@@ -54,4 +55,11 @@ test('background tab never keeps playing', () => {
   assert.equal(s.video.paused, true);
   s.document.hidden = false; s.emit('document:visibilitychange');
   assert.equal(s.video.paused, false);
+});
+
+test('timeline pause cannot be overridden by visibility callbacks', () => {
+  const s = setup(); s.visible(true);
+  s.emit('video:story-hidden'); assert.equal(s.video.paused, true);
+  s.visible(true); assert.equal(s.video.paused, true);
+  s.emit('video:story-visible'); assert.equal(s.video.paused, false);
 });
