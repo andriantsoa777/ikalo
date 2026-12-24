@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="assets/vendor/lenis.css?v=1798064267">
 <link rel="stylesheet" href="styles.css?v=1798064267">
 <link rel="stylesheet" href="wow.css?v=1798064267">
-<link rel="stylesheet" href="opening.css?v=20261224b">
+<link rel="stylesheet" href="opening.css?v=20261224c">
 </head>
 <body>
 
@@ -37,36 +37,38 @@
 
 <main id="top">
 
-  <!-- OUVERTURE · la vidéo d’origine, dans un espace en profondeur -->
+  <!-- OUVERTURE · le défilement pilote le film, pas une lecture automatique -->
   <section class="hero cinema-hero" id="hero" aria-labelledby="heroTitle" data-depth-scene>
     <div class="cinema-sticky">
       <div class="hero-portal depth-object">
-        <video class="cinema-video" autoplay src="assets/video/hero.mp4" poster="assets/video/hero-poster.jpg" muted loop playsinline preload="metadata" data-story-video aria-label="Des rubans de tissu s’assemblent en sacs IKALO"></video>
+        <video class="cinema-video" src="assets/video/hero-scroll.mp4" poster="assets/video/hero-scroll.jpg" muted playsinline preload="auto" aria-label="Film de transformation des tissus en sacs, piloté par votre défilement" aria-describedby="filmInstructions"></video>
       </div>
       <div class="cinema-shade" aria-hidden="true"></div>
+      <p class="cinema-kicker">IKALO · Une autre vie pour la matière</p>
       <div class="cinema-copy">
-        <p class="eyebrow">IKALO · Crochet libre</p>
-        <h1 id="heroTitle">La matière<br><em>prend vie.</em></h1>
-        <p>Un tissu oublié. Une pièce qu’on n’oublie pas.</p>
-        <a class="cinema-link" href="#fil">Suivre le fil <span aria-hidden="true">↓</span></a>
+        <div class="hero-beat" data-beat="0"><p class="eyebrow">01 — La matière</p><h1 id="heroTitle">Tout part<br><em>d’un tissu.</em></h1><p>Un tissu qui a déjà vécu.<br>Et qui a encore tant à raconter.</p></div>
+        <div class="hero-beat" data-beat="1"><p class="eyebrow">02 — La transformation</p><h2>Il devient fil.<br><em>Puis maille.</em></h2><p>Récupéré, découpé, crocheté.<br>La matière trouve une nouvelle forme.</p></div>
+        <div class="hero-beat" data-beat="2"><p class="eyebrow">03 — La pièce</p><h2>Et soudain,<br><em>une autre allure.</em></h2><p>Ce qui était de côté<br>devient ce qu’on emporte partout.</p></div>
+        <div class="hero-beat" data-beat="3"><p class="eyebrow">04 — Votre histoire</p><h2>Une seule pièce.<br><em>La vôtre.</em></h2><p>Les tissus changent, les couleurs aussi.<br>Chaque création a son propre caractère.</p><a class="cinema-link" href="#fil">Voir comment elle prend forme <span aria-hidden="true">↓</span></a></div>
       </div>
-      <div class="cinema-tools"><span>Fait main. Jamais deux fois.</span><button class="film-toggle" type="button" aria-label="Lire la vidéo" aria-pressed="true">Lire ▷</button></div>
+      <div class="cinema-tools"><span id="filmInstructions">Défilez : vous faites avancer le film.</span><a href="#fil">Passer l’introduction <span aria-hidden="true">↘</span></a></div>
       <div class="scene-progress" aria-hidden="true"><i></i></div>
     </div>
   </section>
 
-  <!-- 01 · voyager le long d’un vrai fil 3D -->
-  <section class="tunnel depth-story" id="fil" data-chapter data-depth-scene aria-label="Le fil, de la matière à la pièce">
+  <!-- 01 · une lanière devient boucle, puis surface crochetée -->
+  <section class="tunnel depth-story" id="fil" data-chapter data-depth-scene aria-label="Comprendre le fil, de la lanière à la maille">
     <div class="depth-sticky">
-      <div class="chapter-tag"><b>01</b> Le fil</div>
-      <div class="thread-fallback" aria-hidden="true"><svg viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice"><path d="M-100 450 C200 450 130 40 410 170 S580 580 780 250 S1050 0 1150 250"/><path d="M-100 470 C200 470 150 60 425 190 S600 600 800 270 S1070 20 1170 270"/></svg></div>
+      <div class="chapter-tag"><b>01</b> De la matière à la maille</div>
+      <div class="thread-fallback" aria-hidden="true"><svg viewBox="0 0 800 520" preserveAspectRatio="xMidYMid meet"><path pathLength="1" d="M40 110 C100 50 120 160 170 110 C210 65 150 40 170 110 S240 160 270 110 C310 65 250 40 270 110 S340 160 370 110 C410 65 350 40 370 110 S440 160 470 110 C510 65 450 40 470 110 S540 160 570 110 C610 65 550 40 570 110 S680 160 690 220 S610 280 570 230 C530 180 590 160 570 230 S500 280 470 230 C430 180 490 160 470 230 S400 280 370 230 C330 180 390 160 370 230 S300 280 270 230 C230 180 290 160 270 230 S180 280 170 340 S240 400 270 350 C310 300 250 280 270 350 S340 400 370 350 C410 300 350 280 370 350 S440 400 470 350 C510 300 450 280 470 350 S600 420 710 350"/></svg></div>
       <canvas id="threadCanvas" class="depth-thread" aria-hidden="true"></canvas>
+      <figure class="thread-detail"><img src="assets/img/sac-lavande.webp" width="1400" height="1860" loading="lazy" alt="Les véritables mailles d’un sac IKALO, en tissus lavande, écru et noir"><figcaption>La matière, en vrai.</figcaption></figure>
       <div class="depth-words">
-        <div class="story-beat" data-beat="0"><h2>Un tissu oublié.<br><em>Tout commence là.</em></h2><p>Ce qui reste mérite une autre histoire.</p></div>
-        <div class="story-beat" data-beat="1"><h2>On le sauve.<br><em>On en fait un fil.</em></h2><p>Découpé en lanières. Prêt à se réinventer.</p></div>
-        <div class="story-beat" data-beat="2"><h2>Maille après maille,<br><em>l’histoire se noue.</em></h2><p>La matière change. Son caractère reste.</p></div>
+        <div class="story-beat" data-beat="0"><p class="eyebrow">Récupérer</p><h2>Avant la maille,<br><em>il y a un tissu.</em></h2><p>On garde la matière.<br>On lui donne une autre forme.</p></div>
+        <div class="story-beat" data-beat="1"><p class="eyebrow">Transformer</p><h2>Une lanière.<br><em>Puis une boucle.</em></h2><p>Découpé en lanières,<br>le tissu devient un fil à crocheter.</p></div>
+        <div class="story-beat" data-beat="2"><p class="eyebrow">Crocheter</p><h2>Les mailles se lient.<br><em>La pièce se dessine.</em></h2><p>Les nuances et les irrégularités<br>font tout son caractère.</p><a class="cinema-link" href="#atelier">Derrière les mailles, les mains <span aria-hidden="true">↘</span></a></div>
       </div>
-      <div class="depth-foot"><span class="beat-count" aria-hidden="true">01 / 03</span><a href="#atelier">Vers l’atelier <span aria-hidden="true">↘</span></a></div>
+      <div class="depth-foot"><span class="beat-count" aria-hidden="true">01 / 03</span><a href="#atelier">Dans l’atelier <span aria-hidden="true">↘</span></a></div>
       <div class="scene-progress" aria-hidden="true"><i></i></div>
     </div>
   </section>
@@ -265,10 +267,11 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="config.js?v=1798064267"></script>
-<script src="app.js?v=20261224b"></script>
-<script src="wow.js?v=20261224b"></script>
-<script src="opening.js?v=20261224b"></script>
-<script src="video-controls.js?v=20261224b"></script>
-<script type="module" src="thread.js?v=20261224b"></script>
+<script src="app.js?v=20261224c"></script>
+<script src="wow.js?v=20261224c"></script>
+<script src="video-scrub.js?v=20261224c"></script>
+<script src="opening.js?v=20261224c"></script>
+<script src="video-controls.js?v=20261224c"></script>
+<script type="module" src="thread.js?v=20261224c"></script>
 </body>
 </html>

@@ -3,11 +3,10 @@
   const clamp = value => Math.max(0, Math.min(1, value));
   const smooth = (a, b, p) => { const t = clamp((p - a) / (b - a)); return t * t * (3 - 2 * t); };
   const beat = (progress, index, count) => {
-    const local = clamp(progress) * count - index;
-    const enter = index === 0 ? 1 : clamp(local / .18);
-    const leave = index === count - 1 ? 1 : clamp((1 - local) / .18);
-    const opacity = local < 0 || local > 1 ? 0 : Math.min(enter, leave);
-    return { opacity, z: (1 - enter) * 150 - (1 - leave) * 190, y: (1 - enter) * 22 - (1 - leave) * 14 };
+    const p = clamp(progress), selected = Math.min(count - 1, Math.floor(p * count));
+    const enter = index === 0 ? 1 : clamp((p * count - index) / .16);
+    return { opacity: index === selected ? .65 + enter * .35 : 0,
+      z: (1 - enter) * 55, y: (1 - enter) * 10 };
   };
   // Pure functions are also used by the dependency-free regression tests.
   if (typeof module !== 'undefined' && module.exports) { module.exports = { clamp, smooth, beat }; return; }
@@ -15,7 +14,11 @@
   const scenes = [...document.querySelectorAll('[data-depth-scene]')];
   const hero = document.querySelector('#hero');
   const portal = document.querySelector('.hero-portal');
-  const copy = document.querySelector('.cinema-copy');
+  const heroVideo = document.querySelector('.cinema-video');
+  const instructions = document.querySelector('#filmInstructions');
+  const threadDetail = document.querySelector('.thread-detail');
+  const threadCanvas = document.querySelector('#threadCanvas');
+  const fallbackPath = document.querySelector('.thread-fallback path');
   const process = document.querySelector('.atelier-process');
   const result = document.querySelector('.atelier-result');
   const processVideo = process.querySelector('video');
@@ -34,6 +37,19 @@
     const counter = section.querySelector('.beat-count');
     if (counter) counter.textContent = `0${Math.min(beats.length, Math.floor(progress * beats.length) + 1)} / 0${beats.length}`;
   }
+  function renderFilm(progress) {
+    showBeats(hero, progress, '.hero-beat');
+    hero.querySelector('.scene-progress i').style.transform = `scaleX(${progress})`;
+    const arc = Math.sin(progress * Math.PI);
+    portal.style.transform = `translateZ(${-arc * 35}px) rotateY(${-arc * 2}deg)`;
+  }
+  const scrubber = window.IKALO_CREATE_SCRUBBER(heroVideo, progress => {
+    if (!preference.matches) renderFilm(progress);
+  });
+  scrubber.setActive(false);
+  heroVideo.controls = preference.matches;
+  instructions.textContent = preference.matches ? 'Lecture manuelle : utilisez les commandes du film.' : 'Défilez : vous faites avancer le film.';
+  if (!preference.matches) renderFilm(0);
   function frame() {
     pending = false;
     const vh = innerHeight;
@@ -45,15 +61,19 @@
     });
     states.forEach(({ section, active, progress: p }) => {
       section.classList.toggle('scene-active', active && !preference.matches);
+      if (section === hero) {
+        scrubber.update(p, active && !preference.matches && !document.hidden);
+        return;
+      }
       if (!active || preference.matches) return;
       section.querySelector('.scene-progress i').style.transform = `scaleX(${p})`;
-      if (section === hero) {
-        portal.style.transform = `translateZ(${-p * 440}px) rotateX(${p * 12}deg) rotateY(${-p * 8}deg)`;
-        copy.style.opacity = clamp(1 - p * 2.2).toFixed(3);
-        copy.style.transform = `translate3d(0,${-p * 65}px,${-p * 200}px)`;
-        copy.inert = p > .45;
-      } else if (section.id === 'fil') {
+      if (section.id === 'fil') {
         showBeats(section, p, '.story-beat');
+        const detail = smooth(.82, .98, p);
+        threadDetail.style.opacity = detail.toFixed(3);
+        threadDetail.style.transform = `perspective(1000px) translateZ(${(1 - detail) * -120}px) rotateY(${(1 - detail) * -12}deg)`;
+        threadCanvas.style.opacity = (1 - detail).toFixed(3);
+        fallbackPath.style.strokeDashoffset = (.9 * (1 - p)).toFixed(3);
       } else {
         const t = smooth(.22, .82, p);
         process.style.transform = `translate3d(${-t * 76}%,${-t * 6}%,${t * 180}px) rotateY(${-t * 58}deg)`;
@@ -79,11 +99,18 @@
   addEventListener('scroll', schedule, { passive: true });
   addEventListener('resize', schedule, { passive: true });
   addEventListener('load', schedule);
-  document.addEventListener('visibilitychange', schedule);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { heroVideo.pause(); scrubber.setActive(false); }
+    schedule();
+  });
   preference.addEventListener('change', () => {
+    heroVideo.pause();
+    heroVideo.controls = preference.matches;
+  instructions.textContent = preference.matches ? 'Lecture manuelle : utilisez les commandes du film.' : 'Défilez : vous faites avancer le film.';
+    scrubber.setActive(!preference.matches && !document.hidden);
     scenes.forEach(section => section.querySelectorAll('[style]').forEach(element => element.removeAttribute('style')));
     scenes.forEach(section => section.querySelectorAll('[inert],[aria-hidden]').forEach(element => {
-      if (element.matches('.story-beat,.atelier-beat,.cinema-copy,.atelier-process')) {
+      if (element.matches('.hero-beat,.story-beat,.atelier-beat,.cinema-copy,.atelier-process')) {
         element.inert = false; element.removeAttribute('aria-hidden');
       }
     }));

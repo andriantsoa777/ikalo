@@ -6,10 +6,10 @@ test('first and last scenes are fully readable at either scroll boundary', () =>
   assert.equal(beat(1, 2, 3).opacity, 1);
   assert.equal(beat(0, 2, 3).opacity, 0);
 });
-test('never stacks multiple fully-visible messages, with no invalid transforms', () => {
+test('exactly one readable message at every scroll position, with no invalid transforms', () => {
   for (let i = 0; i <= 1000; i++) {
     const states = [0, 1, 2].map(n => beat(i / 1000, n, 3));
-    assert.ok(states.filter(s => s.opacity > .01).length <= 1);
+    assert.equal(states.filter(s => s.opacity > .01).length, 1);
     states.forEach(s => { assert.ok(Number.isFinite(s.z)); assert.ok(s.opacity >= 0 && s.opacity <= 1); });
   }
 });
@@ -35,9 +35,11 @@ test('timeline browser integration coalesces scroll frames and changes narrative
   const scenes = ['hero','fil','atelier'].map(makeScene);
   const process = element(), result = element(), video = { dispatchEvent(e) { events.push(e.type); } };
   process.querySelector = () => video;
-  const map = { '#hero': scenes[0], '.hero-portal': element(), '.cinema-copy': element(), '.atelier-process': process, '.atelier-result': result };
+  const heroVideo = { pause() {} };
+  const map = { '#hero': scenes[0], '.hero-portal': element(), '.cinema-video': heroVideo, '#filmInstructions': element(), '.thread-detail': element(), '#threadCanvas': element(), '.thread-fallback path': element(), '.atelier-process': process, '.atelier-result': result };
+  const scrubUpdates = [];
   const addEventListener = (name, fn) => { handlers[name] = fn; };
-  const window = { dispatchEvent(e) { events.push(e.type); } };
+  const window = { dispatchEvent(e) { events.push(e.type); }, IKALO_CREATE_SCRUBBER: () => ({ setActive() {}, update(p, enabled) { scrubUpdates.push({ p, enabled }); } }) };
   runInNewContext(readFileSync(require.resolve('../opening.js'),'utf8'), {
     document: { hidden: false, querySelectorAll: () => scenes, querySelector: s => map[s], addEventListener },
     window, innerHeight: 100, matchMedia: () => ({ matches: false, addEventListener() {} }),
@@ -48,6 +50,7 @@ test('timeline browser integration coalesces scroll frames and changes narrative
   assert.equal(frames.length, 1); frames.shift()();
   assert.ok(events.includes('ikalo:thread'));
   assert.equal(frames.length, 0, 'no perpetual animation');
+  assert.equal(scrubUpdates[0].enabled, true);
   scenes[1].top = -90;
   handlers.scroll(); handlers.scroll(); handlers.scroll();
   assert.equal(frames.length, 1); frames.shift()();

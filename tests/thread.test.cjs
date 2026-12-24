@@ -6,7 +6,7 @@ const { runInNewContext } = require('node:vm');
 test('real Three.js geometry stays lightweight and only renders active scroll states', async () => {
   const library = readFileSync(require.resolve('../assets/vendor/three.module.min.js')).toString('base64');
   const THREE = await import('data:text/javascript;base64,' + library);
-  let draws = 0, vertices = 0, imports = 0;
+  let draws = 0, vertices = 0, imports = 0, weights = [];
   const handlers = {}, classes = new Set();
   const canvas = { clientWidth: 390, clientHeight: 844, addEventListener() {} };
   const section = { classList: { add: c => classes.add(c), remove: c => classes.delete(c) } };
@@ -16,6 +16,12 @@ test('real Three.js geometry stays lightweight and only renders active scroll st
     setSize() {}
     render(scene) {
       draws++;
+      const ribbon = scene.children.find(c => c.isMesh);
+      weights = [...ribbon.morphTargetInfluences];
+      assert.equal(ribbon.geometry.morphAttributes.position.length, 2);
+      for (const target of ribbon.geometry.morphAttributes.position) {
+        assert.ok([...target.array].every(Number.isFinite));
+      }
       vertices = scene.children.filter(c => c.isMesh).reduce((sum, mesh) => sum + mesh.geometry.attributes.position.count, 0);
     }
   }
@@ -35,10 +41,14 @@ test('real Three.js geometry stays lightweight and only renders active scroll st
   send({ active: true, reduced: false, progress: .2 });
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(draws, 1); assert.ok(classes.has('has-webgl'));
-  assert.ok(vertices < 7000, `${vertices} vertices`);
+  assert.ok(vertices < 3000, `${vertices} vertices`);
+  assert.ok(weights[0] > 0, 'initial cloth strip is present');
   send({ active: true, reduced: false, progress: .5 }); assert.equal(draws, 2);
-  send({ active: false, reduced: false, progress: 1 }); assert.equal(draws, 2);
+  assert.ok(weights[1] > .8, 'middle stage forms a loop');
+  send({ active: true, reduced: false, progress: .9 }); assert.equal(draws, 3);
+  assert.deepEqual(weights, [0,0], 'final stage is the linked surface');
+  send({ active: false, reduced: false, progress: 1 }); assert.equal(draws, 3);
   document.hidden = true;
-  send({ active: true, reduced: false, progress: .6 }); assert.equal(draws, 2);
+  send({ active: true, reduced: false, progress: .6 }); assert.equal(draws, 3);
   assert.equal(imports, 1);
 });

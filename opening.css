@@ -1,44 +1,50 @@
-/* Native pointers everywhere. No follower, magnetic target or animated grain. */
+/* Native pointers; no custom follower, cursor loop or animated grain. */
 body{cursor:auto}
 a,button,[role="button"],.card{cursor:pointer}
 input,textarea{cursor:text}
 .cursor,.grain{display:none!important}
 .cinema-hero,.depth-story,.depth-atelier{position:relative;scroll-margin-top:0}
-.cinema-hero{height:190svh;min-height:0;display:block;overflow:visible;perspective:none;background:#d6cbbd}
+/* The complete film stays in view while four chapters advance with the scroll. */
+.cinema-hero{height:440svh;min-height:0;display:block;overflow:visible;perspective:none;background:#e3ddcf}
 .cinema-sticky,.depth-sticky{position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate}
-.cinema-sticky{perspective:1100px;background:#d6cbbd}
-.hero-portal{position:absolute;inset:0;transform-origin:50% 45%;backface-visibility:hidden}
-.cinema-video{width:100%;height:100%;object-fit:cover}
-.cinema-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#f3ece366 0%,transparent 25%,transparent 48%,#f3ece3e8 100%)}
-.cinema-copy{position:absolute;left:6vw;bottom:11vh;right:6vw;pointer-events:none}
-.cinema-copy a{pointer-events:auto}
-.cinema-copy .eyebrow{font-size:.64rem;letter-spacing:.25em;margin-bottom:16px}
-.cinema-copy h1{font:400 clamp(3.2rem,7.1vw,8rem)/.94 var(--serif);letter-spacing:-.05em}
-.cinema-copy h1 em{color:#622b3b}
-.cinema-copy>p:not(.eyebrow){font-size:.83rem;margin-top:22px;max-width:330px}
-.cinema-link{display:inline-flex;gap:40px;align-items:center;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:8px;font-size:.78rem;margin-top:24px}
-.cinema-link span{font-size:1.2rem}
-.cinema-tools{position:absolute;bottom:28px;left:6vw;right:6vw;display:flex;align-items:center;justify-content:space-between;font-size:.65rem;letter-spacing:.06em}
+.cinema-sticky{perspective:1200px;background:#e3ddcf}
+.hero-portal{position:absolute;inset:10% -7% 13% 27%;transform-origin:50% 50%;backface-visibility:hidden}
+.cinema-video{display:block;width:100%;height:100%;object-fit:contain}
+.cinema-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#f3ece3 0%,#f3ece3fa 24%,#f3ece300 49%,transparent 100%)}
+.cinema-kicker{position:absolute;top:112px;left:6vw;font-size:.62rem;letter-spacing:.11em;color:var(--ink-2)}
+.cinema-copy{position:absolute;left:6vw;top:32%;width:36%;height:360px;perspective:1000px}
+.hero-beat,.story-beat,.atelier-beat{position:absolute;inset:0;opacity:0;visibility:hidden;transform-origin:50% 60%}
+.hero-beat:first-child,.story-beat:first-child,.atelier-beat:first-child{opacity:1;visibility:visible}
+.cinema-copy .eyebrow,.depth-words .eyebrow{font-size:.61rem;letter-spacing:.16em;margin-bottom:24px;color:#622b3b}
+.cinema-copy h1,.cinema-copy h2{font:400 clamp(2.6rem,4.3vw,4.6rem)/1.04 var(--serif);letter-spacing:-.045em}
+.cinema-copy em,.story-beat em,.atelier-beat em{color:#622b3b}
+.hero-beat>p:not(.eyebrow){font-size:.9rem;line-height:1.75;margin-top:25px;max-width:330px;color:var(--ink-2)}
+.cinema-link{display:inline-flex;gap:26px;align-items:center;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:8px;font-size:.76rem;margin-top:24px}
+.cinema-link span{font-size:1.15rem}
+.cinema-tools{position:absolute;bottom:28px;left:6vw;right:6vw;display:flex;gap:20px;align-items:center;justify-content:space-between;font-size:.65rem;letter-spacing:.03em}
+.cinema-tools a{text-decoration:none;display:inline-flex;align-items:center;gap:18px;padding:8px 0}
 .film-toggle{font-size:.7rem;display:inline-flex;align-items:center;gap:12px;padding:10px 16px;min-height:42px;border-radius:99px;background:#f3ece3e8;color:var(--ink);border:1px solid #1b171422}
 a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:5px}
 .scene-progress{position:absolute;bottom:0;left:0;right:0;height:2px;background:#1b171415}
 .scene-progress i{display:block;width:100%;height:100%;background:#622b3b;transform:scaleX(0);transform-origin:left}
-.depth-story{height:280svh;background:var(--cream)}
+/* The next chapter explains the same transformation, rather than a separate tunnel. */
+.depth-story{height:340svh;background:var(--cream)}
 .depth-story .depth-sticky{perspective:1000px}
-.depth-words{position:absolute;top:23%;left:5vw;right:5vw;height:240px;text-align:center;z-index:2;perspective:1000px;pointer-events:none}
-.story-beat,.atelier-beat{position:absolute;inset:0;opacity:0;visibility:hidden;transform-origin:50% 60%}
-.story-beat:first-child,.atelier-beat:first-child{opacity:1;visibility:visible}
-.story-beat h2,.atelier-beat h2{font:400 clamp(2.6rem,6.1vw,6.4rem)/1.02 var(--serif);letter-spacing:-.045em}
-.story-beat em,.atelier-beat em{color:#622b3b}
-.story-beat p,.atelier-beat p{font-size:.87rem;line-height:1.8;margin-top:24px}
-.depth-thread{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
-.thread-fallback{position:absolute;inset:35% -10% -15%;opacity:.4;pointer-events:none}
-.thread-fallback svg{width:100%;height:100%;fill:none;stroke:#9b7483;stroke-width:12}
-.thread-fallback path+path{stroke:#d9c8b0;stroke-width:8}
+.depth-words{position:absolute;top:31%;left:6vw;width:39%;height:380px;text-align:left;z-index:2;perspective:1000px}
+.story-beat h2,.atelier-beat h2{font:400 clamp(2.5rem,4.2vw,5rem)/1.05 var(--serif);letter-spacing:-.045em}
+.story-beat>p:not(.eyebrow),.atelier-beat p{font-size:.87rem;line-height:1.8;margin-top:24px;color:var(--ink-2)}
+.depth-thread,.thread-fallback{position:absolute;left:40%;top:12%;width:60%;height:72%;z-index:1;pointer-events:none}
+.thread-fallback{opacity:.7}
+.thread-fallback svg{width:100%;height:100%;fill:none;stroke:#b19bb0;stroke-width:16;stroke-linecap:round;stroke-linejoin:round}
+.thread-fallback path{stroke-dasharray:1;stroke-dashoffset:.9}
 .depth-story.has-webgl .thread-fallback{display:none}
+.thread-detail{position:absolute;left:57%;top:19%;width:30%;height:60%;opacity:0;pointer-events:none;transform-origin:center;z-index:1}
+.thread-detail img{width:100%;height:100%;object-fit:cover;object-position:center 65%;border-radius:3px}
+.thread-detail figcaption{font-size:.65rem;margin-top:14px;color:var(--ink-2)}
 .depth-foot{position:absolute;bottom:30px;left:4vw;right:4vw;z-index:3;display:flex;justify-content:space-between;align-items:center;font-size:.65rem;letter-spacing:.05em}
 .depth-foot a{text-decoration:none;display:inline-flex;gap:26px;align-items:center;padding:8px 0}
 .depth-foot a span{font-size:1.2rem}
+/* Chapter 02 keeps its two existing planes and narrative. */
 .depth-atelier{height:230svh;background:#e8dfd3}
 .depth-atelier .depth-sticky{perspective:1400px}
 .atelier-narrative{position:absolute;left:6vw;top:32%;width:44%;height:330px;z-index:3;perspective:1100px}
@@ -49,23 +55,27 @@ a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offs
 .atelier-plane figcaption{font-size:.62rem;position:absolute;top:calc(100% + 15px);left:0;right:0}
 .atelier-process .film-toggle{position:absolute;right:15px;bottom:15px}
 .atelier-result{transform:translate3d(20%,0,-260px) rotateY(-16deg);opacity:0}
-/* Promote only the visible scene; do not keep large layers on the GPU off-screen. */
-.scene-active .depth-object,.scene-active .story-beat,.scene-active .atelier-beat{will-change:transform,opacity}
-.scene-active .cinema-copy{will-change:transform,opacity}
-@media(max-width:1000px){.cinema-video{object-fit:contain;background:#ded8c8}}
-@media(max-width:680px){
- .cinema-hero{height:165svh}
- .cinema-video{object-fit:contain;background:#ded8c8}
- .cinema-copy{left:24px;right:24px;bottom:12vh}
- .cinema-copy h1{font-size:clamp(3rem,13vw,4.6rem)}
- .cinema-copy .eyebrow{font-size:.56rem}
- .cinema-copy>p:not(.eyebrow){font-size:.75rem;max-width:250px;margin-top:16px}
- .cinema-link{font-size:.74rem;margin-top:20px}
- .cinema-tools{left:24px;right:24px;bottom:20px;font-size:.54rem}
- .depth-story{height:245svh}
- .depth-words{top:26%;left:20px;right:20px}
- .story-beat h2{font-size:clamp(2.1rem,9vw,3.8rem)}
- .story-beat p{font-size:.75rem;margin-top:20px}
+.scene-active .depth-object,.scene-active .hero-beat,.scene-active .story-beat,.scene-active .atelier-beat{will-change:transform,opacity}
+@media(max-width:760px){
+ .cinema-hero{height:420svh}
+ .cinema-kicker{top:99px;left:24px;font-size:.55rem;right:24px}
+ .hero-portal{inset:17% -20% 37%}
+ .cinema-shade{background:linear-gradient(180deg,#f3ece388 0%,transparent 28%,transparent 48%,#f3ece3e8 66%,#f3ece3 100%)}
+ .cinema-copy{left:24px;right:24px;top:auto;bottom:10vh;width:auto;height:235px}
+ .cinema-copy h1,.cinema-copy h2{font-size:clamp(2.2rem,9.3vw,3.8rem)}
+ .cinema-copy .eyebrow,.depth-words .eyebrow{font-size:.56rem;margin-bottom:15px}
+ .hero-beat>p:not(.eyebrow){font-size:.78rem;line-height:1.65;margin-top:17px}
+ .cinema-link{font-size:.72rem;margin-top:17px}
+ .cinema-tools{left:24px;right:24px;bottom:18px;font-size:.56rem;gap:16px;align-items:flex-end}
+ .cinema-tools>span{max-width:165px}
+ .cinema-tools a{max-width:110px;text-align:right;line-height:1.5}
+ .depth-story{height:305svh}
+ .depth-words{top:19%;left:24px;right:24px;width:auto;height:235px}
+ .story-beat h2{font-size:clamp(2.1rem,8.3vw,3.6rem)}
+ .story-beat>p:not(.eyebrow){font-size:.77rem;line-height:1.65;margin-top:17px}
+ .depth-thread,.thread-fallback{left:-5%;top:43%;width:110%;height:46%}
+ .thread-detail{left:27%;top:50%;width:48%;height:34%}
+ .thread-detail figcaption{font-size:.55rem;margin-top:9px}
  .depth-foot{left:24px;right:24px;bottom:20px;font-size:.6rem}
  .depth-atelier{height:215svh}
  .atelier-narrative{left:24px;right:24px;top:18%;width:auto;height:180px}
@@ -75,15 +85,28 @@ a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offs
  .atelier-depth-stage{left:24%;right:10%;top:48%;bottom:12%}
  .atelier-plane figcaption{font-size:.54rem;top:calc(100% + 9px)}
 }
-/* Accessible, readable fallback: no travel, no hidden prose, no automatic video. */
+@media(max-width:760px) and (max-height:700px){
+ .hero-portal{inset:16% -16% 46%}
+ .cinema-copy{height:205px;bottom:11vh}
+ .cinema-copy h1,.cinema-copy h2{font-size:2.1rem}
+ .hero-beat>p:not(.eyebrow){font-size:.72rem;margin-top:13px}
+ .depth-words{top:20%;height:210px}
+ .story-beat h2{font-size:1.95rem}
+ .depth-thread,.thread-fallback{top:49%;height:38%}
+ .thread-detail{top:55%;height:28%}
+}
+/* No automatic motion or hidden prose when the visitor requests reduced motion. */
 @media(prefers-reduced-motion:reduce){
- .cinema-hero{height:100svh}
- .depth-story,.depth-atelier{height:auto;min-height:100svh}
- .depth-story .depth-sticky,.depth-atelier .depth-sticky{height:auto;min-height:100svh;position:relative;padding:135px 24px 100px}
- .depth-words,.atelier-narrative{position:relative;inset:auto;width:auto;height:auto}
- .story-beat,.atelier-beat{position:relative;inset:auto;opacity:1;visibility:visible;transform:none;margin-bottom:45px}
- .depth-thread{display:none}
- .thread-fallback{opacity:.13}
+ .cinema-hero,.depth-story,.depth-atelier{height:auto;min-height:100svh}
+ .cinema-sticky,.depth-story .depth-sticky,.depth-atelier .depth-sticky{height:auto;min-height:100svh;position:relative;padding:135px 24px 60px}
+ .hero-portal{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:16/9;transform:none!important}
+ .cinema-kicker{position:relative;inset:auto;margin:25px 0}
+ .cinema-shade{display:none}
+ .cinema-copy,.depth-words,.atelier-narrative{position:relative;inset:auto;width:auto;height:auto}
+ .hero-beat,.story-beat,.atelier-beat{position:relative;inset:auto;opacity:1;visibility:visible;transform:none;margin-bottom:45px}
+ .cinema-tools{position:relative;inset:auto;margin-top:30px}
+ .depth-thread,.thread-fallback{display:none}
+ .thread-detail{position:relative;inset:auto;width:min(70vw,330px);height:360px;opacity:1;margin:0 auto 55px;transform:none!important}
  .atelier-depth-stage{position:relative;inset:auto;width:min(78vw,400px);height:430px;margin:35px auto}
  .atelier-result{display:none}
  .depth-foot{position:relative;inset:auto;margin-top:35px}
