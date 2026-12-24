@@ -38,10 +38,12 @@ test('timeline browser integration coalesces scroll frames and changes narrative
   const heroVideo = { pause() {} };
   const map = { '#hero': scenes[0], '.hero-portal': element(), '.cinema-video': heroVideo, '#filmInstructions': element(), '.thread-detail': element(), '#threadCanvas': element(), '.thread-fallback path': element(), '.atelier-process': process, '.atelier-result': result };
   const scrubUpdates = [];
+  const letters = Array.from({ length: 5 }, element);
+  let filmFrame;
   const addEventListener = (name, fn) => { handlers[name] = fn; };
-  const window = { dispatchEvent(e) { events.push(e.type); }, IKALO_CREATE_SCRUBBER: () => ({ setActive() {}, update(p, enabled) { scrubUpdates.push({ p, enabled }); } }) };
+  const window = { dispatchEvent(e) { events.push(e.type); }, IKALO_CREATE_SCRUBBER: (video, callback) => { filmFrame = callback; return { setActive() {}, update(p, enabled) { scrubUpdates.push({ p, enabled }); } }; } };
   runInNewContext(readFileSync(require.resolve('../opening.js'),'utf8'), {
-    document: { hidden: false, querySelectorAll: () => scenes, querySelector: s => map[s], addEventListener },
+    document: { hidden: false, querySelectorAll: selector => selector === '[data-depth-scene]' ? scenes : letters, querySelector: s => map[s], addEventListener },
     window, innerHeight: 100, matchMedia: () => ({ matches: false, addEventListener() {} }),
     addEventListener, requestAnimationFrame: fn => frames.push(fn),
     Event: class { constructor(type) { this.type = type; } },
@@ -51,6 +53,12 @@ test('timeline browser integration coalesces scroll frames and changes narrative
   assert.ok(events.includes('ikalo:thread'));
   assert.equal(frames.length, 0, 'no perpetual animation');
   assert.equal(scrubUpdates[0].enabled, true);
+  assert.equal(letters[0].style.opacity, '0.100');
+  filmFrame(.6);
+  assert.equal(letters[0].style.opacity, '0.000');
+  assert.match(letters[0].style.transform, /450px/);
+  assert.equal(scenes[0].beats[1].inert, false);
+  assert.match(map['.hero-portal'].style.transform, /rotateY/);
   scenes[1].top = -90;
   handlers.scroll(); handlers.scroll(); handlers.scroll();
   assert.equal(frames.length, 1); frames.shift()();

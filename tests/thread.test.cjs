@@ -12,12 +12,16 @@ test('real Three.js geometry stays lightweight and only renders active scroll st
   const section = { classList: { add: c => classes.add(c), remove: c => classes.delete(c) } };
   const document = { hidden: false, getElementById: id => id === 'fil' ? section : canvas, addEventListener() {} };
   class Renderer {
-    setPixelRatio(ratio) { assert.ok(ratio <= 1.35); }
+    setPixelRatio(ratio) { assert.ok(ratio <= 1.5); }
     setSize() {}
     render(scene) {
       draws++;
       const ribbon = scene.children.find(c => c.isMesh);
       weights = [...ribbon.morphTargetInfluences];
+      const positions = ribbon.geometry.attributes.position.array;
+      assert.ok([...positions].every(Number.isFinite));
+      const z = [...positions].filter((_, i) => i % 3 === 2);
+      assert.ok(Math.max(...z) - Math.min(...z) > 1.8, 'final object must have real rounded depth, not a flat square');
       assert.equal(ribbon.geometry.morphAttributes.position.length, 2);
       for (const target of ribbon.geometry.morphAttributes.position) {
         assert.ok([...target.array].every(Number.isFinite));

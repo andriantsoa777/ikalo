@@ -8,12 +8,12 @@ async function initialize() {
   loading = true;
   try {
     const THREE = await import('./assets/vendor/three.module.min.js');
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'low-power' });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 700 ? 1 : 1.35));
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 700 ? 1.25 : 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(38, 1, .1, 30);
-    camera.position.set(0, .1, 9.4);
+    camera.position.set(0, .7, 9.4);
     const V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
     const strip = new THREE.CatmullRomCurve3(Array.from({ length: 12 }, (_, i) => V(-4.3 + i * .78, Math.sin(i * .6) * .24, Math.cos(i * .55) * .15)));
     const loop = new THREE.CatmullRomCurve3([
@@ -21,15 +21,20 @@ async function initialize() {
       V(1.35,-.65,.18), V(1.3,1.05,-.2), V(-.25,1.25,-.28),
       V(-1,0,.1), V(.4,-.8,.25), V(2.6,-.9), V(4.3,-.65),
     ]);
-    const knitPoints = [V(-3.9,1.8), V(-3,1.8)];
-    for (let row = 0; row < 4; row++) {
-      for (let i = 0; i <= 150; i++) {
-        const q = i / 30, angle = q * Math.PI * 2;
-        const x = (row % 2 ? 2.5 - q : -2.5 + q) + Math.sin(angle) * .27;
-        knitPoints.push(V(x, 1.4 - row * .86 + Math.cos(angle) * .4, Math.sin(angle) * .19));
+    // A continuous rounded volume, never a rectangular knitted panel.
+    const knitPoints = [V(-3.9,-1.8), V(-2.1,-1.7)];
+    const rows = 5, stitches = 8;
+    for (let row = 0; row < rows; row++) {
+      for (let i = 0; i <= 160; i++) {
+        const q = i / 20, u = (row + q / stitches) / rows;
+        const small = q * Math.PI * 2;
+        const angle = (row + q / stitches) * Math.PI * 2 + Math.sin(small) * .12;
+        const radius = .9 + u * .55 + Math.sin(small) * .15;
+        knitPoints.push(V(Math.cos(angle) * radius, -2.05 + u * 2.7 + Math.cos(small) * .27, Math.sin(angle) * radius * .72));
       }
     }
-    knitPoints.push(V(-3.3,-1.3), V(-3.9,-1.1));
+    // The same fabric continues into a softly arched handle.
+    knitPoints.push(V(1.45,1.1), V(.9,2.05,.05), V(-.4,2.2,-.08), V(-1.35,1.25), V(-1.4,.65), V(-2.1,.45));
     const knit = new THREE.CatmullRomCurve3(knitPoints);
     const segments = 420, sides = 6;
     // Flattened cross-section: recovered cloth, not three floating electrical cables.
@@ -64,6 +69,7 @@ async function initialize() {
     const material = new THREE.MeshStandardMaterial({ color: 0xb69bb1, roughness: .68, metalness: 0, side: THREE.DoubleSide });
     const ribbon = new THREE.Mesh(geometry, material);
     ribbon.frustumCulled = false;
+    ribbon.position.y = 1.15;
     scene.add(ribbon);
     scene.add(new THREE.HemisphereLight(0xfffcf4, 0x74625d, 2));
     const key = new THREE.DirectionalLight(0xfff8ec, 3); key.position.set(-3,4,5); scene.add(key);
@@ -76,12 +82,17 @@ async function initialize() {
       if (width !== w || height !== h) {
         width = w; height = h;
         renderer.setSize(w,h,false); camera.aspect = w / h;
-        camera.fov = w < 600 ? 46 : 38; camera.updateProjectionMatrix();
+        camera.updateProjectionMatrix();
       }
       const p = state.progress, first = smooth(.08,.44,p), second = smooth(.44,.87,p);
       ribbon.morphTargetInfluences[0] = 1 - first;
       ribbon.morphTargetInfluences[1] = first * (1 - second);
-      ribbon.rotation.set(-.15 + p * .25, -.20 + p * .42, Math.sin(p * Math.PI) * -.05);
+      const orbit = Math.sin(p * Math.PI);
+      camera.position.set(orbit * 1.7, .6 + p * .8, 8.6 - orbit * 1.5);
+      camera.lookAt(0, .7, 0);
+      camera.fov = (w < 600 ? 48 : 40) - smooth(.2,.62,p) * 6 + smooth(.78,1,p) * 8;
+      camera.updateProjectionMatrix();
+      ribbon.rotation.set(-.18 + p * .25, -.65 + p * 1.35, orbit * -.05);
       renderer.render(scene,camera);
       section.classList.add('has-webgl');
     };
