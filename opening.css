@@ -14,6 +14,7 @@ a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offs
 .opening{height:300svh}
 .making{height:480svh}
 .making~*{position:relative;z-index:2}
+.making~.workshop{z-index:1;height:460svh}
 .scene-sticky{position:sticky;top:0;height:100svh;overflow:hidden}
 
 .scene-copy{position:absolute;transition:color .5s}
@@ -49,7 +50,11 @@ a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offs
 /* the bar follows the light of the scene */
 .on-dark .nav,.on-dark .nav.solid{color:#f8efe4;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 
-/* atelier controls shared with chapter 02 */
+/* the films are drawn inside the 3D doorways; here they only play, and can be paused */
+.film{position:absolute;inset:0;pointer-events:none}
+.film video{position:absolute;inset:0;width:100%;height:100%;opacity:.001}
+.film .film-toggle{position:absolute;right:6vw;bottom:30px;opacity:0;visibility:hidden;pointer-events:auto;transition:opacity .4s,visibility .4s}
+.film.is-on .film-toggle{opacity:1;visibility:visible}
 .film-toggle{font-size:.7rem;display:inline-flex;align-items:center;gap:12px;padding:10px 16px;min-height:42px;border-radius:99px;background:#f3ece3e8;color:var(--ink);border:1px solid #1b171422}
 
 @media(max-width:760px),(max-aspect-ratio:4/5){
@@ -65,16 +70,22 @@ a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offs
 
 /* no WebGL, or reduced motion: still images and every sentence readable */
 .no-stage .stage3d{display:none}
-.no-stage .opening,.no-stage .making{height:auto}
+.no-stage .opening,.no-stage .making,.no-stage .making~.workshop{height:auto}
 .no-stage .scene-sticky{position:relative;height:auto;min-height:100svh;display:grid;align-content:center;justify-items:center;gap:48px;padding:120px 24px 60px}
 .no-stage .opening .scene-sticky{background:url(assets/img/ouverture.jpg) 50% 18%/min(100%,1200px) auto no-repeat;padding-top:max(46vw,260px)}
 .no-stage .scene-copy,.no-stage .making-copy .scene-beat{position:static;width:auto;translate:none;text-align:center}
 .no-stage .scene-beat{opacity:1;visibility:visible;transform:none;filter:none;margin-bottom:40px}
 .no-stage .thread-detail{position:static;opacity:1!important;transform:none!important;height:56svh}
-.no-stage .scene-beat,.no-stage .scene-beat::before{background:none!important}
+.no-stage .scene-beat,.no-stage .scene-copy .scene-beat::before{background:none!important}
 .no-stage .tunnel-copy .scene-beat{padding:0}
 .no-stage .tunnel-copy h2{text-shadow:none}
+@media(max-width:760px),(max-aspect-ratio:4/5){.film .film-toggle{right:14px;bottom:16px;width:44px;height:44px;padding:0;justify-content:center;gap:0;font-size:0}.film .film-toggle span{font-size:.8rem}}
+.no-stage .film{position:relative;inset:auto;width:min(80vw,380px);aspect-ratio:9/16}
+.no-stage .film video{opacity:1;object-fit:cover;border-radius:190px 190px 12px 12px}
+.no-stage .film .film-toggle{opacity:1;visibility:visible;right:14px;bottom:14px;translate:none}
+.no-stage .workshop .btn{background:var(--ink);color:var(--cream)}
 .no-stage .pull,.no-stage .row-count{display:none}
 
 /* a pool of shade keeps the sentence clear of the passing strands */
-.making-copy .scene-beat:first-child::before{content:"";position:absolute;inset:-14vh -9vw;z-index:-1;background:radial-gradient(closest-side,#260c16f0 30%,#260c1600)}
+#fil .scene-beat:first-child::before,#atelier .scene-beat:last-child::before{content:"";position:absolute;inset:-14vh -9vw;z-index:-1;background:radial-gradient(closest-side,#260c16f0 30%,#260c1600)}
+#atelier .scene-beat:last-child::before{inset:-17vh -12vw;background:radial-gradient(closest-side,#320f20 58%,#320f2000)}

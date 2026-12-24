@@ -10,18 +10,19 @@ Site vitrine et boutique d'IKALO : crochet fait main à partir de tissus récup�
 
 Tout se règle dans `config.js`.
 
-## Ouverture et chapitre 01 : une seule scène 3D
+## Ouverture, chapitre 01 et atelier : une seule scène 3D
 
 Les mailles qui écrivent IKALO sont celles qui deviennent le sac : le nom se défait,
 le visiteur traverse un tunnel de fil, puis le sac se crochète rang par rang et laisse
-la place à la vraie photo.
+la place à la vraie photo. Dans l’atelier, le fil crochète deux portes autour des films :
+on traverse la première pour trouver le fil rouge, qui mène à la collection Filet Rouge.
 
 - `stitch-layout.js` : position de chaque maille (nom, fil, sac) et chronologie. Sans Three.js ni DOM.
 - `stage3d.js` : rendu WebGL (900 mailles maximum), lumière, liens de tissu, crochet, caméra.
-  Le rendu s’arrête hors de ces deux sections et onglet masqué ; la résolution baisse
+  Le rendu s’arrête hors de ces trois sections et onglet masqué ; la résolution baisse
   seule sur un appareil lent.
-- `opening.js` : phrases (`data-from` / `data-to` dans `index.html`) et défilement de l’atelier.
-- `opening.css` : styles de l’ouverture et du chapitre 01. `atelier-restored.css` ne cible que `#atelier`.
+- `opening.js` : phrases (`data-from` / `data-to` dans `index.html`), et lecture du film de l’atelier affiché à l’écran.
+- `opening.css` : styles de ces trois sections.
 - Mouvement réduit ou WebGL absent : images fixes et tous les textes lisibles (classe `no-stage`).
 
 Tests sans dépendances : `node --test tests/*.test.cjs`.

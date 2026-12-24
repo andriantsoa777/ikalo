@@ -43,3 +43,14 @@ test('one continuous timeline from the name to the finished piece', async () => 
     assert.ok(strandPoint(i / 200, i % 3, i / 200, 2).every(Number.isFinite));
   }
 });
+test('two doorways share the yarn budget, and the second waits for the walk', async () => {
+  const { doorLayout, workshop, DOOR } = await load();
+  const doors = doorLayout();
+  assert.ok(doors.length <= 900 && doors.length % 2 === 0, `${doors.length}`);
+  assert.ok(doors.every(s => [...s.p, ...s.up, ...s.n].every(Number.isFinite)));
+  assert.ok(doors.slice(0, doors.length / 2).every(s => s.door === 0 && Math.abs(s.p[2]) < .3));
+  assert.ok(doors.slice(doors.length / 2).every(s => s.door === 1 && Math.abs(s.p[2] - DOOR.depth) < .3));
+  assert.equal(workshop(0, 0).show, 0);
+  assert.equal(workshop(1, .1).first, 1); assert.equal(workshop(1, .1).second, 0);
+  const end = workshop(1, 1); assert.deepEqual([end.pass, end.second, end.web, end.dark], [1, 1, 1, 1]);
+});

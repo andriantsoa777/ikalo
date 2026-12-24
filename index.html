@@ -17,8 +17,7 @@
 <link rel="stylesheet" href="assets/vendor/lenis.css?v=1798064267">
 <link rel="stylesheet" href="styles.css?v=1798064267">
 <link rel="stylesheet" href="wow.css?v=1798064267">
-<link rel="stylesheet" href="opening.css?v=20261224w">
-<link rel="stylesheet" href="atelier-restored.css?v=20261224e">
+<link rel="stylesheet" href="opening.css?v=20261224za">
 </head>
 <body>
 
@@ -69,20 +68,15 @@
     </div>
   </section>
 
-  <!-- 02 · du geste à la pièce, deux plans dans le même espace -->
-  <section class="atelier depth-atelier" id="atelier" data-chapter data-depth-scene aria-label="L’atelier, du geste à la pièce">
-    <div class="depth-sticky">
-      <div class="chapter-tag"><b>02</b> L’atelier</div>
-      <div class="atelier-narrative">
-        <div class="atelier-beat" data-beat="0"><h2>Le geste.<br><em>Encore et encore.</em></h2><p>Les mains cherchent. La forme se dessine.<br>Chaque maille prend le temps qu’il faut.</p></div>
-        <div class="atelier-beat" data-beat="1"><h2>Pas une copie.<br><em>Votre pièce.</em></h2><p>Les mêmes mains. Jamais la même histoire.</p><a class="cinema-link" href="#collections">Découvrir les collections <span aria-hidden="true">↘</span></a></div>
+  <!-- 02 · le même fil crochète deux portes : l'atelier, puis le fil rouge (films affichés dans la scène 3D) -->
+  <section class="workshop" id="atelier" aria-label="L’atelier">
+    <div class="scene-sticky">
+      <div class="scene-copy making-copy">
+        <div class="scene-beat" data-from="0" data-to=".34"><h2>Le geste.<br><em>Encore et encore.</em></h2></div>
+        <div class="scene-beat" data-from=".6" data-to="1"><h2>Un seul fil.<br><em>Et tout se noue.</em></h2><a class="btn btn-light" href="#collections">Voir le Filet Rouge</a></div>
       </div>
-      <div class="atelier-depth-stage">
-        <figure class="atelier-plane atelier-result depth-object"><img src="assets/img/sac-lavande.webp" width="1400" height="1860" loading="lazy" alt="Une pièce unique, crochetée en tissus lavande, écru et noir"><figcaption>Une autre vie. Une seule pièce.</figcaption></figure>
-        <figure class="atelier-plane atelier-process depth-object"><video src="assets/video/atelier.mp4" poster="assets/video/atelier.jpg" muted loop playsinline preload="none" data-story-video aria-label="Le travail à la main dans l’atelier IKALO"></video><button class="film-toggle" type="button" aria-label="Lire la vidéo" aria-pressed="true">Lire ▷</button><figcaption>Dans l’intimité de l’atelier</figcaption></figure>
-      </div>
-      <div class="depth-foot"><span>Du geste à la pièce.</span><a href="#collections">La suite <span aria-hidden="true">↓</span></a></div>
-      <div class="scene-progress" aria-hidden="true"><i></i></div>
+      <figure class="film" data-from="0" data-to=".5"><video src="assets/video/atelier.mp4" poster="assets/video/atelier.jpg" muted loop playsinline preload="none" data-story-video aria-label="Le travail à la main dans l’atelier IKALO"></video><button class="film-toggle" type="button" aria-label="Lire la vidéo" aria-pressed="true">Lire ▷</button></figure>
+      <figure class="film" data-from=".5" data-to="1"><video src="assets/video/mannequin.mp4" poster="assets/video/mannequin.jpg" muted loop playsinline preload="none" data-story-video aria-label="Un fil rouge noué à la main sur le mannequin"></video><button class="film-toggle" type="button" aria-label="Lire la vidéo" aria-pressed="true">Lire ▷</button></figure>
     </div>
   </section>
 
@@ -265,8 +259,8 @@
 <script src="config.js?v=1798064267"></script>
 <script src="app.js?v=20261224d"></script>
 <script src="wow.js?v=20261224d"></script>
-<script src="opening.js?v=20261224w"></script>
+<script src="opening.js?v=20261224za"></script>
 <script src="video-controls.js?v=20261224d"></script>
-<script type="module" src="stage3d.js?v=20261224w"></script>
+<script type="module" src="stage3d.js?v=20261224za"></script>
 </body>
 </html>

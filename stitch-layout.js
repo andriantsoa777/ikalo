@@ -111,6 +111,30 @@ export function bagLayout() {
   return stitches;
 }
 
+/* The atelier: two crocheted doorways, one behind the other, around the 9:16 films. */
+export const DOOR = { half: 1.62, bottom: -2.72, spring: 1.1, depth: -15 };
+export function doorLayout() {
+  const { half, bottom, spring } = DOOR, corner = .4;
+  const path = [[0, bottom, 0], ...arc(-half + corner, bottom + corner, corner, corner, -Math.PI / 2, -Math.PI, 8),
+    ...arc(0, spring, half, half, Math.PI, 0, 40), ...arc(half - corner, bottom + corner, corner, corner, 0, -Math.PI / 2, 8), [0, bottom, 0]];
+  const bands = ['ink', 'lavender', 'ivory', 'rose', 'wine'];
+  const make = color => cord(path, { radius: .25, columns: 6, pitch: .26, size: .37, color, closed: true });
+  const first = make(p => bands[Math.min(4, Math.floor((p[1] - bottom + .01) / 1.1))]).map(s => ({ ...s, door: 0 }));
+  const second = make('wine').map(s => ({ ...s, p: [s.p[0], s.p[1], s.p[2] + DOOR.depth], door: 1 }));
+  return [...first, ...second];
+}
+/* e: the atelier slides in. g: progress inside it. */
+export function workshop(e, g) {
+  return {
+    show: smooth(.25, .6, e),
+    first: clamp(e * .85 + g * 2),
+    pass: smooth(.3, .64, g),
+    dark: smooth(.4, .5, g),
+    second: clamp((g - .36) / .28),
+    web: clamp((g - .52) / .4),
+  };
+}
+
 /* Between the two: three strands. `morph` 0 = tunnel around the visitor, 1 = ring around the bag. */
 export function strandPoint(u, strand, morph, flow, out = [0, 0, 0]) {
   const a1 = u * TAU * 4 + strand * TAU / 3 + flow, r1 = 3.1 + Math.sin(u * 23 + strand) * .28;
