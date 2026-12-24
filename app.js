@@ -124,10 +124,20 @@
 
   // filtres
   $$(".chip").forEach(ch => ch.addEventListener("click", () => {
-    $$(".chip").forEach(x => { x.classList.toggle("active", x === ch); x.setAttribute("aria-selected", x === ch); });
+    $$(".chip").forEach(x => { x.classList.toggle("active", x === ch); x.setAttribute("aria-pressed", x === ch); });
     const f = ch.dataset.filter;
     cards.forEach(c => c.classList.toggle("hide", f !== "all" && c.dataset.col !== f));
+    dispatchEvent(new CustomEvent("ikalo:filter", { detail: f }));
   }));
+
+  // la roue 3D choisit une pièce ; la grille reste disponible pour tout comparer
+  addEventListener("ikalo:open", e => openProduct(e.detail));
+  $("#seeAll").addEventListener("click", e => {
+    const all = $("#allPieces"); all.hidden = !all.hidden;
+    e.currentTarget.setAttribute("aria-expanded", String(!all.hidden));
+    e.currentTarget.textContent = all.hidden ? "Tout voir d’un coup" : "Refermer la liste";
+    if (!all.hidden) all.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+  });
 
   /* ---------- modales ---------- */
   let lastFocus = null;
@@ -174,7 +184,21 @@
     pimg.style.transform = `scale(1.12) translate(${x * -24}px,${y * -24}px)`;
   });
   vis.addEventListener("pointerleave", () => pimg.style.transform = "");
-  $("#pmAdd").addEventListener("click", () => { addToCart(current, variant); closeModal(pm); });
+  // la pièce s'envole vers le panier
+  function flyToCart() {
+    if (reduce || !pimg.animate) return;
+    const from = pimg.getBoundingClientRect(), to = $("#cartOpen").getBoundingClientRect(), ghost = pimg.cloneNode();
+    ghost.removeAttribute("id"); ghost.alt = ""; ghost.className = "flying";
+    Object.assign(ghost.style, { left: from.left + "px", top: from.top + "px", width: from.width + "px", height: from.height + "px", transform: "" });
+    document.body.append(ghost);
+    const dx = to.left + to.width / 2 - from.left - from.width / 2, dy = to.top + to.height / 2 - from.top - from.height / 2;
+    ghost.animate([
+      { transform: "none", opacity: 1 },
+      { transform: `translate(${dx * .35}px,${dy * .35 - 60}px) scale(.45) rotate(-10deg)`, opacity: 1, offset: .5 },
+      { transform: `translate(${dx}px,${dy}px) scale(.04) rotate(14deg)`, opacity: .6 },
+    ], { duration: 850, easing: "cubic-bezier(.5,0,.3,1)" }).finished.finally(() => ghost.remove());
+  }
+  $("#pmAdd").addEventListener("click", () => { flyToCart(); addToCart(current, variant); closeModal(pm); });
 
   /* ---------- panier ---------- */
   const KEY = "ikalo-cart";

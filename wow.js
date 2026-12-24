@@ -29,7 +29,7 @@
     if (e.isIntersecting) { e.target.classList.add("revealed"); reveal.unobserve(e.target); }
   }), { threshold: .25 });
   $$(".big").forEach(h => { split(h); reveal.observe(h); });
-  $$(".atelier-copy p,.rouge-title p,.mer-intro p,.quote,.contact p,.promises").forEach(p => { p.classList.add("fade-up"); reveal.observe(p); });
+  $$(".atelier-copy p,.rouge-title p,.mer-intro p,.quote").forEach(p => { p.classList.add("fade-up"); reveal.observe(p); });
 
   /* The collection reveal keeps its original curve, but only updates on scroll. */
   const rougeSec = $("#collections"), rougeSticky = $("#rougeSticky");

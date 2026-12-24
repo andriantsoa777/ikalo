@@ -1,10 +1,14 @@
 /* One WebGL scene behind the opening and chapter 01.
    The stitches that spell IKALO are the same ones that become the bag. */
-import { COLORS, BAG, clamp, smooth, DOOR, nameLayout, bagLayout, doorLayout, strandPoint, timeline, workshop } from './stitch-layout.js?v=20261224za';
+import { COLORS, BAG, DOOR, PANEL, clamp, smooth, nameLayout, bagLayout, doorLayout, skirtLayout, shopLayout, strandPoint, timeline, workshop } from './stitch-layout.js?v=20261224b3';
+import { createForm } from './stage-form.js?v=20261224b3';
+import { createShop } from './stage-shop.js?v=20261224b3';
 
 const stage = document.getElementById('stage3d');
 const canvas = document.getElementById('stageCanvas');
 const hero = document.getElementById('hero'), fil = document.getElementById('fil'), atelier = document.getElementById('atelier');
+const market = document.getElementById('boutique'), finale = document.getElementById('contact'), night = stage.querySelector('.stage-night');
+const FORM_Y = .75;
 const photo = document.querySelector('.thread-detail');
 const rowCount = document.getElementById('rowCount');
 const root = document.documentElement;
@@ -90,27 +94,28 @@ async function start() {
   }
   const fabric = extra => new THREE.MeshPhysicalMaterial({ roughness: .86, bumpMap: relief, bumpScale: 1.6, sheen: small ? 0 : .5, sheenRoughness: .55, sheenColor: new THREE.Color(0xfff1e4), ...extra });
 
-  const bag = bagLayout(), doors = doorLayout(), MAX = 900;
+  const bag = bagLayout(), doors = [...doorLayout(), ...skirtLayout()], gate = doorLayout().length, stand = shopLayout(), MAX = 900;
   const yarn = new THREE.InstancedMesh(stitchGeometry(), fabric({ vertexColors: true, side: THREE.DoubleSide }), MAX);
   yarn.castShadow = yarn.receiveShadow = true; yarn.frustumCulled = false;
   yarn.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   scene.add(yarn);
 
   const basis = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3();
+  const ember = new THREE.Color(0xe88a5c), gateWheel = stand.filter(s => s.part === 0).length;
   const swatch = Object.fromEntries(Object.entries(COLORS).map(([k, v]) => [k, new THREE.Color(v)]));
   const prepare = (list, count) => Array.from({ length: count }, (_, i) => {
     const s = list[i] || list[(i * 7) % list.length];
     Y.fromArray(s.up); Z.fromArray(s.n); X.crossVectors(Y, Z).normalize(); Z.crossVectors(X, Y);
     return { x: s.p[0], y: s.p[1], z: s.p[2], q: new THREE.Quaternion().setFromRotationMatrix(basis.makeBasis(X, Y, Z)),
-      size: list[i] ? s.size : 0, color: swatch[s.color], row: s.row ?? 0, door: s.door ?? 0 };
+      size: list[i] ? s.size : 0, color: swatch[s.color], row: s.row ?? 0, part: s.part ?? 0 };
   });
-  let name, A, B, D, N, portrait = null;
+  let name, A, B, D, S, N, portrait = null;
   const seeds = Array.from({ length: MAX }, (_, i) => { const v = Math.sin(i * 91.7) * 43758.5; return v - Math.floor(v); });
   function compose(nextPortrait) {
     if (portrait === nextPortrait) return;
     portrait = nextPortrait; name = nameLayout(portrait);
-    N = Math.min(MAX, Math.max(name.stitches.length, bag.length, doors.length));
-    A = prepare(name.stitches, N); B = prepare(bag, N); D = prepare(doors, N); yarn.count = N;
+    N = Math.min(MAX, Math.max(name.stitches.length, bag.length, doors.length, stand.length));
+    A = prepare(name.stitches, N); B = prepare(bag, N); D = prepare(doors, N); S = prepare(stand, N); yarn.count = N;
   }
 
   /* loose fabric ties, the signature of every IKALO bag */
@@ -186,26 +191,10 @@ async function start() {
     return mesh;
   });
 
-  /* one red thread, laced out from the second doorway */
-  const web = [];
-  {
-    const RAYS = 13, red = fabric({ color: COLORS.wine, bumpScale: .8 });
-    const rays = Array.from({ length: RAYS }, (_, i) => {
-      const a = i / RAYS * Math.PI * 2 + .2, c = Math.cos(a), s = Math.sin(a), far = 1.25 + (i * 7 % 5) * .1;
-      return [new THREE.Vector3(c * 1.75, s * 2.6, DOOR.depth), new THREE.Vector3(c * 9 * far, s * 6.4 * far, DOOR.depth - 1.5 + (i * 5 % 4) * 1.5)];
-    });
-    const thread = (from, to, delay, sag) => {
-      const middle = from.clone().lerp(to, .5); middle.y -= sag;
-      const mesh = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(from, middle, to), 40, .035, 6), red);
-      mesh.visible = false; scene.add(mesh); web.push({ mesh, delay, total: mesh.geometry.index.count });
-    };
-    rays.forEach(([a, b], i) => thread(a, b, i / RAYS * .45, .1));
-    rays.forEach(([a, b], i) => {
-      const [c, d] = rays[(i + 1) % RAYS];
-      thread(a.clone().lerp(b, .24), c.clone().lerp(d, .5), .3 + i / RAYS * .4, .05);
-      thread(a.clone().lerp(b, .5), c.clone().lerp(d, .24), .35 + i / RAYS * .4, .05);
-    });
-  }
+  const colors = COLORS, form = createForm(THREE, { fabric, colors, small });
+  form.group.position.set(0, FORM_Y, DOOR.depth); scene.add(form.group);
+  const shop = createShop(THREE, { section: market, camera, colors }); scene.add(shop.group);
+  new IntersectionObserver((entries, observer) => { if (entries.some(entry => entry.isIntersecting)) { shop.load(); observer.disconnect(); } }, { rootMargin: '250% 0px' }).observe(market);
 
   /* pointer: the cloth gives way under it */
   const pointer = { x: 0, y: 0, sx: 0, sy: 0, force: 0, target: 0 };
@@ -225,18 +214,21 @@ async function start() {
   const matrix = new THREE.Matrix4(), position = new THREE.Vector3(), rotation = new THREE.Quaternion(), airQ = new THREE.Quaternion();
   const scale = new THREE.Vector3(), tint = new THREE.Color(), next = [0, 0, 0], here = [0, 0, 0], look = new THREE.Vector3(), eye = new THREE.Vector3();
   const ray = new THREE.Vector3();
-  let h = 0, f = 0, e = 0, g = 0, intro = 0, first = true, before = 0, raf = 0, slow = 0, lost = false;
+  let gather = 0, home = 0, h = 0, f = 0, e = 0, g = 0, intro = 0, first = true, before = 0, raf = 0, slow = 0, lost = false;
 
   function read() {
     const vh = innerHeight, heroBox = hero.getBoundingClientRect(), filBox = fil.getBoundingClientRect(), box = atelier.getBoundingClientRect();
     return { h: clamp(-heroBox.top / heroBox.height), f: clamp(-filBox.top / Math.max(1, filBox.height - vh)), 
-      e: clamp(1 - box.top / vh), g: clamp(-box.top / Math.max(1, box.height - vh)), visible: box.bottom > 0 };
+      e: clamp(1 - box.top / vh), g: clamp(-box.top / Math.max(1, box.height - vh)), visible: box.bottom > 0,
+      market: market.getBoundingClientRect(), finale: finale.getBoundingClientRect() };
   }
   function render(now) {
     raf = 0;
     const goal = read();
-    stage.style.visibility = goal.visible ? 'visible' : 'hidden';
-    if (!goal.visible || document.hidden || preference.matches || lost) { before = 0; root.classList.remove('on-dark'); return; }
+    const closing = !goal.visible && goal.market.top < innerHeight && goal.finale.bottom > 0;
+    stage.style.visibility = goal.visible || closing ? 'visible' : 'hidden';
+    if (!closing) gather = home = 0;
+    if (!(goal.visible || closing) || document.hidden || preference.matches || lost) { before = 0; root.classList.remove('on-dark'); return; }
     const elapsed = before ? now - before : 16, dt = Math.min(.1, elapsed / 1000); before = now;
     // Slow devices get fewer pixels, never a different story.
     slow = mix(slow, elapsed > 26 ? 1 : 0, .03);
@@ -251,8 +243,10 @@ async function start() {
     pointer.force = mix(pointer.force, pointer.target, ease * .5);
 
     const inside = e > .02;
-    films.forEach(mesh => { mesh.visible = inside; }); web.forEach(({ mesh }) => { mesh.visible = false; });
-    if (inside) { renderWorkshop(time, flow); wake(); return; }
+    films.forEach(mesh => { mesh.visible = false; }); form.group.visible = shop.group.visible = false;
+    if (closing) { renderClosing(goal, time, flow, dt, ease); wake(); return; }
+    night.style.clipPath = '';
+    if (inside) { renderWorkshop(time, flow, dt); wake(); return; }
     key.position.z = 9; key.target.position.z = 0; key.target.updateMatrixWorld();
     wall.position.z = -.75;
 
@@ -337,56 +331,126 @@ async function start() {
     if (rowCount.textContent !== label) rowCount.textContent = label;
     wake();
   }
-  /* the same yarn, two doorways: the visitor walks through the first to find the second */
-  function renderWorkshop(time, flow) {
+  const put = (i, target, made, airScale, size, color, seed, bow) => {
+    // `here` and `next` hold the loose strand; the stitch settles from it into its place.
+    Y.set(next[0] - here[0], next[1] - here[1], next[2] - here[2]).normalize();
+    Z.set(-here[0], .4, .001).normalize(); X.crossVectors(Y, Z).normalize(); Z.crossVectors(X, Y);
+    airQ.setFromRotationMatrix(basis.makeBasis(X, Y, Z));
+    position.set(mix(here[0], target.x, made), mix(here[1], target.y, made) + bow * .4, mix(here[2], target.z, made) + bow * (seed + .3) * 1.4);
+    rotation.copy(airQ).slerp(target.q, made);
+    yarn.setMatrixAt(i, matrix.compose(position, rotation, scale.setScalar(size && mix(airScale, size, made) * (1 + bow * .2))));
+    yarn.setColorAt(i, tint.copy(color).multiplyScalar(.92 + seed * .16));
+  };
+  const goalAt = { x: 0, y: 0, z: 0, q: new THREE.Quaternion() }, turnQ = new THREE.Quaternion(), upward = new THREE.Vector3(0, 1, 0);
+  const sent = () => { yarn.instanceMatrix.needsUpdate = true; yarn.instanceColor.needsUpdate = true; };
+  function focus(z) { key.position.z = 9 + z; key.target.position.z = z; key.target.updateMatrixWorld(); }
+  function rest() { ties.forEach(mesh => { mesh.visible = false; }); hook.visible = wall.visible = floor.visible = false; }
+
+  /* the same yarn: a doorway to walk through, then a dress form to clothe */
+  function renderWorkshop(time, flow, dt) {
     const s = workshop(e, g), halfV = Math.tan(camera.fov * Math.PI / 360);
     const far = portrait ? Math.max(10.4 / 2 / halfV, 4.7 / 2 / (halfV * camera.aspect)) : 7.6 / 2 / halfV;
-    const walk = s.pass, through = Math.sin(walk * Math.PI), swing = (1 - smooth(0, .3, g)) * 4.6, arrive = 1 - smooth(.5, .95, g);
-    const z = mix(far, DOOR.depth + far, walk) - smooth(.7, 1, g) * 1.1;
-    eye.set(swing * (1 - walk) - arrive * walk * 3.4 * smooth(.6, 1, walk) + pointer.sx * .8, .25 + pointer.sy * .5, z);
-    look.set(0, 0, walk < .5 ? mix(0, z - 6, smooth(.1, .5, walk)) : mix(z - 6, DOOR.depth, smooth(.5, .9, walk)));
+    const walk = s.pass, through = Math.sin(walk * Math.PI), swing = (1 - smooth(0, .24, g)) * 4.6;
+    // Close on the weaving hands first, then back to see the whole silhouette.
+    const near = smooth(.42, .54, g) * (1 - smooth(.68, .86, g));
+    const z = mix(far, DOOR.depth + far, walk) - near * far * .36;
+    eye.set(swing * (1 - walk) + pointer.sx * .8, .25 + pointer.sy * .5 + near * 1.1, z);
+    look.set(0, near * .95, walk < .5 ? mix(0, z - 6, smooth(.1, .5, walk)) : mix(z - 6, DOOR.depth, smooth(.5, .9, walk)));
     camera.position.copy(eye); camera.lookAt(look); camera.rotation.z += through * -.1;
     camera.setViewOffset(width, height, portrait ? 0 : -.2 * (1 - through) * width, (portrait ? .1 : -.035) * (1 - through) * height, width, height);
     camera.updateMatrixWorld();
 
+    const turn = Math.PI * .1 - smooth(.42, 1, g) * Math.PI * 4 + Math.sin(time * .5) * .06, cos = Math.cos(turn), sin = Math.sin(turn);
+    turnQ.setFromAxisAngle(upward, turn);
     for (let i = 0; i < N; i++) {
-      const d = D[i], seed = seeds[i], order = i / doors.length * 2 - d.door, strand = i % 3;
-      const made = smooth(0, 1, clamp((d.door ? s.second : s.first) * 1.9 - order * .75 - seed * .15));
-      const t = order + seed * .002, step = .004;
-      if (d.door) { // a loose spiral lining the way through
-        const spiral = (v, out) => { const a = v * Math.PI * 6 + strand * Math.PI * 2 / 3 + flow; out[0] = Math.cos(a) * 3.5; out[1] = Math.sin(a) * 3.5; out[2] = -1.5 - v * 13; };
+      const d = D[i], seed = seeds[i], dressed = d.part === 1, strand = i % 3;
+      const order = dressed ? (i - gate) / (doors.length - gate) : i / gate, t = order + seed * .002, step = .004;
+      const made = smooth(0, 1, clamp((dressed ? s.skirt : s.first) * 1.9 - order * .75 - seed * .15));
+      if (dressed) { // a loose spiral lining the way through, drawn in around the form
+        const reel = smooth(.44, .6, g), spiral = (v, out) => {
+          const a = v * Math.PI * 6 + strand * Math.PI * 2 / 3 + flow, r = mix(3.5, 2.5 + v * .5, reel);
+          out[0] = Math.cos(a) * r; out[1] = mix(Math.sin(a) * r, -1.3 + strand * .3 + Math.sin(a * 2) * .2, reel); out[2] = mix(-1.5 - v * 13, DOOR.depth + Math.sin(a) * r, reel);
+        };
         spiral(t, here); spiral(t + step, next);
+        goalAt.x = d.x * cos + d.z * sin; goalAt.y = d.y + FORM_Y; goalAt.z = d.z * cos - d.x * sin + DOOR.depth; goalAt.q.multiplyQuaternions(turnQ, d.q);
       } else {
         strandPoint(t, strand, 1, flow, here); strandPoint(t + step, strand, 1, flow, next);
         [here, next].forEach(point => { point[0] *= 1.5; point[1] = point[1] * 1.5 + 1.4; });
+        const sway = Math.sin(time * 1.1 + d.y * .8) * .03; goalAt.x = d.x; goalAt.y = d.y + sway; goalAt.z = d.z + sway; goalAt.q.copy(d.q);
       }
-      Y.set(next[0] - here[0], next[1] - here[1], next[2] - here[2]).normalize();
-      Z.set(-here[0], d.door ? -here[1] : .4, .001).normalize(); X.crossVectors(Y, Z).normalize(); Z.crossVectors(X, Y);
-      airQ.setFromRotationMatrix(basis.makeBasis(X, Y, Z));
-      const bow = Math.sin(made * Math.PI), sway = Math.sin(time * 1.1 + d.y * .8) * .03;
-      position.set(mix(here[0], d.x, made), mix(here[1], d.y + sway, made) + bow * .4, mix(here[2], d.z + sway, made) + bow * (seed + .3) * 1.4);
-      rotation.copy(airQ).slerp(d.q, made);
-      const size = d.size && mix(d.door ? .5 * smooth(.26, .42, g) : .34, d.size, made) * (1 + bow * .2);
-      yarn.setMatrixAt(i, matrix.compose(position, rotation, scale.setScalar(size)));
-      yarn.setColorAt(i, tint.copy(d.color).multiplyScalar(.92 + seed * .16));
+      put(i, goalAt, made, dressed ? mix(.5 * smooth(.2, .34, g), .2, smooth(.44, .6, g)) : .34, d.size, d.color, seed, Math.sin(made * Math.PI));
     }
-    yarn.instanceMatrix.needsUpdate = true; yarn.instanceColor.needsUpdate = true;
+    sent();
 
-    films[0].material.opacity = smooth(.55, 1, s.first) * smooth(.8, 3.6, z);
-    films[1].material.opacity = smooth(.55, 1, s.second);
-    films.forEach(mesh => { mesh.visible = mesh.material.opacity > .01; });
-    web.forEach(({ mesh, delay, total }) => {
-      const drawn = smooth(0, 1, clamp((s.web - delay) / .3));
-      mesh.visible = drawn > 0; mesh.geometry.setDrawRange(0, Math.floor(total * drawn / 3) * 3);
-    });
-    ties.forEach(mesh => { mesh.visible = false; }); hook.visible = false; floor.visible = false;
-    key.position.z = 9 + DOOR.depth * walk; key.target.position.z = DOOR.depth * walk; key.target.updateMatrixWorld();
-    wall.position.z = -.75; wall.material.opacity = .2 * s.first * (1 - smooth(.12, .27, g)); wall.visible = wall.material.opacity > .005;
+    films[0].material.opacity = smooth(.55, 1, s.first) * smooth(.8, 3.6, z); films[0].visible = films[0].material.opacity > .01;
+    form.group.visible = walk > .3;
+    if (form.group.visible) form.update({ laced: s.laced, fringed: s.fringe, turn, time, dt });
+    rest(); focus(DOOR.depth * walk);
+    wall.position.z = -.75; wall.material.opacity = .2 * s.first * (1 - smooth(.1, .22, g)); wall.visible = wall.material.opacity > .005;
     renderer.render(scene, camera);
     stage.style.setProperty('--dark', s.dark.toFixed(3));
     root.classList.toggle('on-dark', s.dark > .5);
     canvas.style.opacity = s.show.toFixed(3);
     photo.style.opacity = (1 - smooth(.2, .7, e)).toFixed(3);
+  }
+
+  /* the end of the page: the wheel of pieces, then the thread comes home and writes the name again */
+  function renderClosing(goal, time, flow, dt, ease) {
+    const halfV = Math.tan(camera.fov * Math.PI / 360), last = goal.market.bottom < height * .3;
+    const box = last ? goal.finale : goal.market;
+    if (!last && box.top < height * .6) gather = Math.min(1, gather + dt / 1.9);
+    if (last && box.top < height * .7) home = Math.min(1, home + dt / 2.6);
+    if (!last) home = 0;
+    if (last) {
+      const distance = Math.max(name.width / 2 / (halfV * camera.aspect) * 1.12, name.height / 2 / halfV * (portrait ? 1.9 : 2.1));
+      camera.position.set(pointer.sx * .9, pointer.sy * .5, distance); camera.lookAt(0, 0, 0);
+    } else {
+      const distance = portrait ? 13.8 : 12.7;
+      camera.position.set(pointer.sx * .7, .9 + pointer.sy * .3, shop.radius + distance - shop.zoom * 2.6); camera.lookAt(0, portrait ? .42 : .3, shop.radius);
+    }
+    // The canvas is fixed; shifting the view keeps the scene attached to its section.
+    camera.setViewOffset(width, height, 0, (last ? .17 * height : 0) - box.top, width, height); camera.updateMatrixWorld();
+    ray.set(pointer.sx, pointer.sy, .5).unproject(camera).sub(camera.position);
+    const reach = -camera.position.z / (ray.z || -1), px = camera.position.x + ray.x * reach, py = camera.position.y + ray.y * reach;
+
+    if (!last) { shop.group.visible = true; shop.update(dt, gather, time); }
+    const tone = swatch[shop.tone], R = shop.radius, turn = shop.turn, cos = Math.cos(turn), sin = Math.sin(turn);
+    turnQ.setFromAxisAngle(upward, turn);
+    const list = last ? A : S, count = last ? name.stitches.length : stand.length;
+    for (let i = 0; i < N; i++) {
+      const d = list[i], seed = seeds[i], order = i / count, strand = i % 3;
+      let made, air = .3, color = d.color, bow;
+      strandPoint(order % 1, strand, 1, flow * 1.6, here); strandPoint((order % 1) + .004, strand, 1, flow * 1.6, next);
+      if (last) {
+        [here, next].forEach(p => { p[0] *= 1.9; p[1] = p[1] * 2 + 2; p[2] *= .8; });
+        made = smooth(0, 1, clamp(home * 1.9 - order * .75 - seed * .15));
+        const dx = d.x - px, dy = d.y - py, press = Math.exp(-(dx * dx + dy * dy) / .9) * pointer.force * made;
+        goalAt.x = d.x + dx * press * .55; goalAt.y = d.y + Math.sin(time * 1.1 + d.x * .7) * .045 + dy * press * .55; goalAt.z = d.z + press * (1.1 + seed * .8); goalAt.q.copy(d.q);
+        if (color === swatch.ink) color = ember;
+      } else if (d.part === 0) {
+        [here, next].forEach(p => { p[1] = p[1] + PANEL.wheel + 1; p[2] += R; });
+        made = smooth(0, 1, clamp(gather * 1.9 - order * 1.1 - seed * .15));
+        const x = d.x / 5 * R, z = d.z / 5 * R;
+        goalAt.x = x * cos + z * sin; goalAt.y = d.y + PANEL.wheel; goalAt.z = z * cos - x * sin; goalAt.q.multiplyQuaternions(turnQ, d.q);
+      } else { // the frame works itself around whichever piece comes to the front
+        const k = (i - gateWheel) / (count - gateWheel), a = k * Math.PI * 4 + strand * 2.1 + time * 1.6, y = PANEL.wheel - PANEL.drop - PANEL.height / 2;
+        const loop = (v, out) => { out[0] = Math.cos(v) * 2; out[1] = y + Math.sin(v) * 2.2; out[2] = R + .5 + Math.sin(v * 2) * .3; };
+        loop(a, here); loop(a + .05, next); air = .13 * smooth(.8, 1, gather);
+        made = smooth(0, 1, clamp(shop.wrap * 1.8 - k * .7 - seed * .1)); color = tone;
+        goalAt.x = d.x; goalAt.y = d.y + y; goalAt.z = d.z + R + .03 + shop.zoom * 1.6; goalAt.q.copy(d.q);
+      }
+      bow = Math.sin(made * Math.PI) * (d.part ? .4 : 1);
+      put(i, goalAt, made, air, d.size, color, seed, bow);
+    }
+    sent(); rest(); focus(last ? 0 : R);
+    if (!last) { floor.position.y = -2.1; floor.material.opacity = .2 * gather; floor.visible = true; }
+    renderer.render(scene, camera);
+    floor.position.y = BAG.base - .24;
+    canvas.style.opacity = '1'; photo.style.opacity = '0';
+    // Night only falls on the last section, following its edge.
+    stage.style.setProperty('--dark', last ? '1' : '0');
+    night.style.clipPath = last ? `inset(${Math.max(0, box.top)}px 0 0 0)` : '';
+    root.classList.toggle('on-dark', last && box.top < 40);
   }
   function wake() { if (!raf) raf = requestAnimationFrame(render); }
   addEventListener('scroll', wake, { passive: true });

@@ -111,27 +111,76 @@ export function bagLayout() {
   return stitches;
 }
 
-/* The atelier: two crocheted doorways, one behind the other, around the 9:16 films. */
+/* The atelier: a crocheted doorway around the 9:16 film, then a dress form further in. */
 export const DOOR = { half: 1.62, bottom: -2.72, spring: 1.1, depth: -15 };
 export function doorLayout() {
   const { half, bottom, spring } = DOOR, corner = .4;
   const path = [[0, bottom, 0], ...arc(-half + corner, bottom + corner, corner, corner, -Math.PI / 2, -Math.PI, 8),
     ...arc(0, spring, half, half, Math.PI, 0, 40), ...arc(half - corner, bottom + corner, corner, corner, 0, -Math.PI / 2, 8), [0, bottom, 0]];
   const bands = ['ink', 'lavender', 'ivory', 'rose', 'wine'];
-  const make = color => cord(path, { radius: .25, columns: 6, pitch: .26, size: .37, color, closed: true });
-  const first = make(p => bands[Math.min(4, Math.floor((p[1] - bottom + .01) / 1.1))]).map(s => ({ ...s, door: 0 }));
-  const second = make('wine').map(s => ({ ...s, p: [s.p[0], s.p[1], s.p[2] + DOOR.depth], door: 1 }));
-  return [...first, ...second];
+  return cord(path, { radius: .25, columns: 6, pitch: .26, size: .37, closed: true,
+    color: p => bands[Math.min(4, Math.floor((p[1] - bottom + .01) / 1.1))] }).map(s => ({ ...s, part: 0 }));
+}
+
+/* Dress form: radius by height, flattened front to back. `offset` lifts a thread off the linen. */
+const PROFILE = [[-1.8, .86], [-1.45, 1.02], [-1.05, 1.03], [-.6, .85], [-.25, .72], [.1, .8], [.5, .95], [.9, 1.0], [1.15, .93], [1.36, .64], [1.52, .38], [1.95, .33]];
+export function formPoint(angle, y, offset = 0) {
+  let i = 1;
+  while (i < PROFILE.length - 1 && PROFILE[i][0] < y) i++;
+  const [y0, r0] = PROFILE[i - 1], [y1, r1] = PROFILE[i], t = clamp((y - y0) / (y1 - y0));
+  const slope = k => k <= 0 || k >= PROFILE.length - 1 ? 0 : (PROFILE[k + 1][1] - PROFILE[k - 1][1]) / (PROFILE[k + 1][0] - PROFILE[k - 1][0]);
+  const m0 = slope(i - 1) * (y1 - y0), m1 = slope(i) * (y1 - y0), t2 = t * t, t3 = t2 * t;
+  const r = (2 * t3 - 3 * t2 + 1) * r0 + (t3 - 2 * t2 + t) * m0 + (3 * t2 - 2 * t3) * r1 + (t3 - t2) * m1 + offset; // a smooth silhouette
+  const x = Math.cos(angle) * r, z = Math.sin(angle), chest = Math.max(0, z) * .15 * Math.exp(-((y - .5) ** 2) / .09) * Math.min(1, Math.abs(x) * 3 + .55);
+  return [x, y, z * r * mix(.7, .86, smooth(1.1, 1.6, y)) + chest];
+}
+const mix = (a, b, t) => a + (b - a) * t;
+/* One single thread: two rounds at the top, a star of crossings, two rounds at the waist. */
+export function lacingPath() {
+  const points = [], TOP = 1.06, LOW = -.42, POINTS = 11;
+  const round = (y, turns, from) => { for (let i = 0; i <= 40 * turns; i++) points.push(formPoint(from + i / 40 * TAU, y + i * .0012, .035)); };
+  let a = Math.PI / 2; round(TOP, 1, a);
+  for (let k = 0; k < POINTS * 2; k++) {
+    const next = a + TAU * (2 / POINTS + .5 / POINTS), y0 = k % 2 ? LOW : TOP, y1 = k % 2 ? TOP : LOW;
+    for (let i = 1; i <= 14; i++) points.push(formPoint(a + (next - a) * i / 14, y0 + (y1 - y0) * i / 14, .035 + Math.sin(i / 14 * Math.PI) * .02));
+    a = next;
+  }
+  round(.32, 1, a); round(LOW, 1, a);
+  return points;
+}
+export const SKIRT = { rows: 11, columns: 34, top: -.72, bottom: -2.05, hem: 1.32 };
+export function skirtLayout() {
+  const { rows, columns, top, bottom, hem } = SKIRT, stitches = [];
+  for (let row = 0; row < rows; row++) for (let c = 0; c < columns; c++) {
+    const v = row / (rows - 1), a = (c + (row % 2) * .5) / columns * TAU, y = top + (bottom - top) * v;
+    const r = mix(.98, hem, v) + Math.sin(a * 7) * .05 * v;
+    stitches.push({ p: [Math.cos(a) * r, y, Math.sin(a) * r * .76], up: [0, -1, 0], n: norm([Math.cos(a), .15, Math.sin(a) * 1.3]), size: .32, part: 1,
+      color: row % 4 === 3 ? 'ivory' : row % 4 === 1 ? 'rose' : 'wine' });
+  }
+  return stitches.map(s => { const d = s.n[0] * s.up[0] + s.n[1] * s.up[1] + s.n[2] * s.up[2]; return { ...s, n: norm(s.n.map((v, k) => v - s.up[k] * d)) }; });
+}
+
+/* The shop: a wheel (unit circle, scaled by its radius) and a frame for the piece in front. */
+export const PANEL = { width: 2.4, height: 3.3, drop: .62, wheel: 2.5 };
+export function shopLayout() {
+  const wheel = cord(arc(0, 0, 5, 5, 0, TAU, 160), { radius: .2, columns: 4, pitch: .3, size: .36, closed: true, color: 'ink' })
+    .map(({ p, up, n, size }, i) => ({ p: [p[0], p[2], p[1]], up: [up[0], up[2], up[1]], n: [n[0], n[2], n[1]], size, part: 0,
+      color: ['ink', 'lavender', 'ivory', 'rose', 'wine'][Math.floor(i / 4 / 5) % 5] }));
+  const w = PANEL.width / 2 + .06, h = PANEL.height / 2 + .06;
+  const frame = cord([[0, -h, 0], [-w + .1, -h, 0], [-w, -h + .1, 0], ...arc(0, h - w, w, w, Math.PI, 0, 40), [w, -h + .1, 0], [w - .1, -h, 0], [0, -h, 0]],
+    { radius: .13, columns: 5, pitch: .175, size: .24, closed: true, color: 'lavender' }).map(s => ({ ...s, part: 1 }));
+  return [...wheel, ...frame];
 }
 /* e: the atelier slides in. g: progress inside it. */
 export function workshop(e, g) {
   return {
     show: smooth(.25, .6, e),
     first: clamp(e * .85 + g * 2),
-    pass: smooth(.3, .64, g),
-    dark: smooth(.4, .5, g),
-    second: clamp((g - .36) / .28),
-    web: clamp((g - .52) / .4),
+    pass: smooth(.24, .5, g),
+    dark: smooth(.33, .41, g),
+    laced: clamp((g - .46) / .3),
+    skirt: clamp((g - .56) / .27),
+    fringe: clamp((g - .8) / .12),
   };
 }
 

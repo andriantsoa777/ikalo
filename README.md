@@ -10,20 +10,21 @@ Site vitrine et boutique d'IKALO : crochet fait main à partir de tissus récup�
 
 Tout se règle dans `config.js`.
 
-## Ouverture, chapitre 01 et atelier : une seule scène 3D
+## Une seule scène 3D, un seul fil
 
-Les mailles qui écrivent IKALO sont celles qui deviennent le sac : le nom se défait,
-le visiteur traverse un tunnel de fil, puis le sac se crochète rang par rang et laisse
-la place à la vraie photo. Dans l’atelier, le fil crochète deux portes autour des films :
-on traverse la première pour trouver le fil rouge, qui mène à la collection Filet Rouge.
+Les mêmes mailles (900 maximum) écrivent IKALO, deviennent le sac, puis la porte de
+l’atelier et la jupe du mannequin, puis la roue de la boutique, et réécrivent le nom à la fin.
 
-- `stitch-layout.js` : position de chaque maille (nom, fil, sac) et chronologie. Sans Three.js ni DOM.
-- `stage3d.js` : rendu WebGL (900 mailles maximum), lumière, liens de tissu, crochet, caméra.
-  Le rendu s’arrête hors de ces trois sections et onglet masqué ; la résolution baisse
-  seule sur un appareil lent.
-- `opening.js` : phrases (`data-from` / `data-to` dans `index.html`), et lecture du film de l’atelier affiché à l’écran.
-- `opening.css` : styles de ces trois sections.
-- Mouvement réduit ou WebGL absent : images fixes et tous les textes lisibles (classe `no-stage`).
+- `stitch-layout.js` : position de chaque maille et chronologie. Sans Three.js ni DOM.
+- `stage3d.js` : rendu, lumière, caméra. Arrêt hors écran et onglet masqué ; la résolution
+  baisse seule sur un appareil lent.
+- `stage-form.js` : le mannequin, le fil rouge lacé et les franges.
+- `stage-shop.js` : la roue des pièces (glisser, flèches, clavier, filtres). Les pièces
+  viennent de `config.js` ; « Choisir » ouvre la fiche gérée par `app.js`.
+- `opening.js` : phrases (`data-from` / `data-to` dans `index.html`) et film de l’atelier.
+- `opening.css` : styles de ces sections.
+- Mouvement réduit ou WebGL absent : images fixes, textes lisibles et grille de produits
+  classique (classe `no-stage`).
 
 Tests sans dépendances : `node --test tests/*.test.cjs`.
 Aperçu : `python3 -m http.server 8765` puis `http://localhost:8765`.

@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="assets/vendor/lenis.css?v=1798064267">
 <link rel="stylesheet" href="styles.css?v=1798064267">
 <link rel="stylesheet" href="wow.css?v=1798064267">
-<link rel="stylesheet" href="opening.css?v=20261224za">
+<link rel="stylesheet" href="opening.css?v=20261224b3">
 </head>
 <body>
 
@@ -68,15 +68,14 @@
     </div>
   </section>
 
-  <!-- 02 · le même fil crochète deux portes : l'atelier, puis le fil rouge (films affichés dans la scène 3D) -->
+  <!-- 02 · le même fil crochète la porte de l'atelier, puis habille le mannequin -->
   <section class="workshop" id="atelier" aria-label="L’atelier">
     <div class="scene-sticky">
       <div class="scene-copy making-copy">
-        <div class="scene-beat" data-from="0" data-to=".34"><h2>Le geste.<br><em>Encore et encore.</em></h2></div>
-        <div class="scene-beat" data-from=".6" data-to="1"><h2>Un seul fil.<br><em>Et tout se noue.</em></h2><a class="btn btn-light" href="#collections">Voir le Filet Rouge</a></div>
+        <div class="scene-beat" data-from="0" data-to=".27"><h2>Le geste.<br><em>Encore et encore.</em></h2></div>
+        <div class="scene-beat" data-from=".48" data-to="1"><h2>Un seul fil.<br><em>Et tout se noue.</em></h2><a class="btn btn-light" href="#collections">Voir le Filet Rouge</a></div>
       </div>
-      <figure class="film" data-from="0" data-to=".5"><video src="assets/video/atelier.mp4" poster="assets/video/atelier.jpg" muted loop playsinline preload="none" data-story-video aria-label="Le travail à la main dans l’atelier IKALO"></video><button class="film-toggle" type="button" aria-label="Lire la vidéo" aria-pressed="true">Lire ▷</button></figure>
-      <figure class="film" data-from=".5" data-to="1"><video src="assets/video/mannequin.mp4" poster="assets/video/mannequin.jpg" muted loop playsinline preload="none" data-story-video aria-label="Un fil rouge noué à la main sur le mannequin"></video><button class="film-toggle" type="button" aria-label="Lire la vidéo" aria-pressed="true">Lire ▷</button></figure>
+      <figure class="film" data-from="0" data-to=".34"><video src="assets/video/atelier.mp4" poster="assets/video/atelier.jpg" muted loop playsinline preload="none" data-story-video aria-label="Le travail à la main dans l’atelier IKALO"></video><button class="film-toggle" type="button" aria-label="Lire la vidéo" aria-pressed="true">Lire ▷</button></figure>
     </div>
   </section>
 
@@ -133,32 +132,39 @@
     <span>La boutique</span><i>✦</i><span>Une seule fois</span><i>✦</i><span>Pour vous</span><i>✦</i><span>La boutique</span><i>✦</i><span>Une seule fois</span><i>✦</i><span>Pour vous</span><i>✦</i>
   </div></div>
 
-  <!-- 05 · BOUTIQUE -->
-  <section class="shop" id="boutique">
-    <div class="shop-head">
-      <div class="chapter-tag"><b>05</b> Boutique</div>
-      <h2 class="big">Choisissez la vôtre.<br><em>Il n'y en aura pas deux.</em></h2>
-      <div class="filters" role="tablist" aria-label="Filtrer les pièces">
-        <button class="chip active" data-filter="all" role="tab" aria-selected="true">Tout</button>
-        <button class="chip" data-filter="sacs" role="tab" aria-selected="false">Sacs</button>
-        <button class="chip" data-filter="rouge" role="tab" aria-selected="false">Filet Rouge</button>
-        <button class="chip" data-filter="mer" role="tab" aria-selected="false">Méditerranée</button>
+  <!-- 05 · BOUTIQUE : les pièces pendent à une roue crochetée -->
+  <section class="market" id="boutique" aria-labelledby="shopTitle">
+    <div class="wheel" tabindex="0" role="group" aria-roledescription="carrousel" aria-label="Pièces de la boutique. Flèches gauche et droite pour tourner, Entrée pour ouvrir."></div>
+    <div class="market-head">
+      <h2 id="shopTitle">Choisissez <em>la vôtre.</em></h2>
+      <div class="filters" role="group" aria-label="Filtrer les pièces">
+        <button class="chip active" data-filter="all" aria-pressed="true">Tout</button>
+        <button class="chip" data-filter="sacs" aria-pressed="false">Sacs</button>
+        <button class="chip" data-filter="rouge" aria-pressed="false">Filet Rouge</button>
+        <button class="chip" data-filter="mer" aria-pressed="false">Méditerranée</button>
       </div>
     </div>
-    <div class="grid" id="grid"></div>
-
-    <div class="promises">
-      <div><b>Pièce unique</b><span>Faite à la main, une seule fois.</span></div>
-      <div><b>Tissu sauvé</b><span>Zéro tissu neuf acheté.</span></div>
-      <div><b>Envoi suivi</b><span>Expédiée sous 3 à 5 jours ouvrés.</span></div>
-      <div><b>Sur mesure</b><span>Une couleur en tête ? Écrivez-nous.</span></div>
+    <div class="piece">
+      <button class="turn" data-wheel="previous" aria-label="Pièce précédente"><span aria-hidden="true">←</span></button>
+      <div class="piece-text" aria-live="polite"><h3 data-piece="name"></h3><p><b data-piece="price"></b> <span data-piece="note"></span></p></div>
+      <button class="turn" data-wheel="next" aria-label="Pièce suivante"><span aria-hidden="true">→</span></button>
+      <button class="btn btn-dark" data-wheel="open">Choisir cette pièce</button>
     </div>
+    <span class="piece-count" data-piece="count" aria-hidden="true"></span>
+    <button class="see-all" id="seeAll" aria-expanded="false" aria-controls="allPieces">Tout voir d’un coup</button>
+  </section>
+  <section class="shop" id="allPieces" aria-label="Toutes les pièces" hidden><div class="grid" id="grid"></div></section>
+  <section class="assurance" aria-label="Nos engagements">
+    <div><b>Pièce unique</b><span>Faite à la main, une seule fois.</span></div>
+    <div><b>Tissu sauvé</b><span>Zéro tissu neuf acheté.</span></div>
+    <div><b>Envoi suivi</b><span>Expédiée sous 3 à 5 jours ouvrés.</span></div>
   </section>
 
-  <section class="contact" id="contact">
-    <h2 class="big light">Une pièce sur mesure ?</h2>
-    <p class="light">Envoyez vos tissus, on les transforme. Ou dites-nous simplement la couleur dont vous rêvez.</p>
-    <a class="btn btn-light" id="contactLink" href="#">Nous écrire</a>
+  <!-- FIN · le fil réécrit le nom -->
+  <section class="homecoming" id="contact">
+    <div><h2>Une pièce <em>sur mesure ?</em></h2>
+    <p>Envoyez vos tissus, on les transforme.</p>
+    <a class="btn btn-light" id="contactLink" href="#">Nous écrire</a></div>
   </section>
 </main>
 
@@ -257,10 +263,10 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="config.js?v=1798064267"></script>
-<script src="app.js?v=20261224d"></script>
+<script src="app.js?v=20261224b3"></script>
 <script src="wow.js?v=20261224d"></script>
-<script src="opening.js?v=20261224za"></script>
+<script src="opening.js?v=20261224b3"></script>
 <script src="video-controls.js?v=20261224d"></script>
-<script type="module" src="stage3d.js?v=20261224za"></script>
+<script type="module" src="stage3d.js?v=20261224b3"></script>
 </body>
 </html>
